@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Outfit:wght@200;300;400;500;600&family=Fira+Code:wght@300;400&display=swap');
+@import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-mono: "Fira Code", monospace;
+  
+  --color-abisal: #081624;
+  --color-gold: #D2A454;
+  --color-emerald-trans: rgba(22, 58, 92, 0.55);
+  --color-bone: #F0F4F2;
+}
+
+body {
+  background-color: #081624;
+  color: #F0F4F2;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Custom gorgeous scrollbar hidden globally as requested to keep the design clean */
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+* {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE 10+ */
+}
+
+/* Custom Leaflet Map Theme styling and overrides */
+.leaflet-container {
+  background: #081624 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-control-zoom {
+  display: none !important; /* Managed by our custom gold bar instead */
+}
+
+.leaflet-attribution-control {
+  background: rgba(8, 22, 36, 0.8) !important;
+  backdrop-filter: blur(8px);
+  color: rgba(240, 244, 242, 0.4) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 7px !important;
+  border: 1px solid rgba(210, 164, 84, 0.15) !important;
+  border-bottom: none !important;
+  border-right: none !important;
+  border-top-left-radius: 12px !important;
+}
+
+.leaflet-attribution-control a {
+  color: #D2A454 !important;
+  text-decoration: none;
+}
+
+.leaflet-attribution-control a:hover {
+  text-decoration: underline;
+}
+
+/* Beautiful map pulse animations for our premium locations */
+@keyframes gold-pulse {
+  0% {
+    transform: scale(0.9) translate(-50%, -50%);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.1) translate(-50%, -50%);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(0.9) translate(-50%, -50%);
+    opacity: 0.3;
+  }
+}
+
+.custom-gold-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
