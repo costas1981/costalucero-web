@@ -438,10 +438,31 @@ async function startServer() {
       const title = `${exp.title} | Costa Lucero`;
       html = html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
 
-      // Inject description and JSON-LD
+      // Inject description and Open Graph metadata for rich social previews (WhatsApp, FB, etc.)
+      const shareImage = (exp.imageUrls && exp.imageUrls.length > 0)
+        ? exp.imageUrls[0]
+        : 'https://zfvstgeronhurqhdfvna.supabase.co/storage/v1/object/public/costalucero-media/icon-512.png';
+      const expSlug = req.params.slug ? req.params.slug : '';
+      const shareUrl = `https://costalucero.com/${expSlug}`;
+
       const jsonLdString = JSON.stringify(generateJsonLd(exp), null, 2);
       const metaTags = `
     <meta name="description" content="${exp.paraGancho || exp.subtitle}" />
+    
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${exp.paraGancho || exp.subtitle}" />
+    <meta property="og:image" content="${shareImage}" />
+    <meta property="og:url" content="${shareUrl}" />
+    <meta property="og:site_name" content="Costa Lucero" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${exp.paraGancho || exp.subtitle}" />
+    <meta name="twitter:image" content="${shareImage}" />
+
     <script id="jsonld-seo" type="application/ld+json">
 ${jsonLdString}
     </script>

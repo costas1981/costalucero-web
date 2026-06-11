@@ -131,13 +131,36 @@ export default function App() {
 
     // Synchronize document metadata
     document.title = `${activeExp.title} | Costa Lucero`;
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', activeExp.paraGancho || activeExp.subtitle);
+    
+    const updateMetaTag = (propertyOrName: string, content: string, isProperty = false) => {
+      const selector = isProperty ? `meta[property="${propertyOrName}"]` : `meta[name="${propertyOrName}"]`;
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(isProperty ? 'property' : 'name', propertyOrName);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    const descText = activeExp.paraGancho || activeExp.subtitle;
+    updateMetaTag('description', descText);
+    
+    // Open Graph / Facebook / WhatsApp previews
+    updateMetaTag('og:title', `${activeExp.title} | Costa Lucero`, true);
+    updateMetaTag('og:description', descText, true);
+    const mainImg = (activeExp.imageUrls && activeExp.imageUrls.length > 0)
+      ? activeExp.imageUrls[0]
+      : 'https://zfvstgeronhurqhdfvna.supabase.co/storage/v1/object/public/costalucero-media/icon-512.png';
+    updateMetaTag('og:image', mainImg, true);
+    updateMetaTag('og:url', window.location.href, true);
+    updateMetaTag('og:site_name', 'Costa Lucero', true);
+
+    // Twitter Card previews
+    updateMetaTag('twitter:card', 'summary_large_image');
+    updateMetaTag('twitter:title', `${activeExp.title} | Costa Lucero`);
+    updateMetaTag('twitter:description', descText);
+    updateMetaTag('twitter:image', mainImg);
 
     // Synchronize JSON-LD Script tag in head
     let scriptTag = document.getElementById('jsonld-seo') as HTMLScriptElement;
