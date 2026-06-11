@@ -135,10 +135,13 @@ export default function InteractiveMap({
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
-    // Center coordinates between Oaxaca (15N) and Patagonia (46S) around longitude -85W
+    const initialExp = experiences[activeIndex] || experiences[0];
+    const initialCoords = initialExp ? (getExperienceCoords(initialExp, experiences) || [-15.0, -85.0]) : [-15.0, -85.0];
+
+    // Center coordinates at the initial experience coordinates with zoom 12
     const map = L.map(mapContainerRef.current, {
-      center: [-15.0, -85.0],
-      zoom: 3,
+      center: initialCoords,
+      zoom: 12,
       minZoom: 2,
       maxZoom: 18,
       zoomControl: false,
@@ -183,7 +186,7 @@ export default function InteractiveMap({
       const markerImgUrl = (exp.imageUrls && exp.imageUrls.length > 0) ? exp.imageUrls[0] : LOGO_SVG_DATA_URI;
 
       // Airbnb style circular image marker with dynamic bottom name label (Perfect craftsmanship layout)
-      const isInitiallySelected = exp.id === selectedId;
+      const isInitiallySelected = exp.id === (initialExp?.id || selectedId);
 
       const customIcon = L.divIcon({
         className: 'custom-leaflet-marker-ele',
@@ -210,7 +213,10 @@ export default function InteractiveMap({
         iconAnchor: [40, 40]
       });
 
-      const marker = L.marker(coords, { icon: customIcon }).addTo(map);
+      const marker = L.marker(coords, { icon: customIcon });
+      if (isInitiallySelected) {
+        marker.addTo(map);
+      }
       markersRef.current[exp.id] = marker;
 
       // Mouse interactive handles
@@ -261,13 +267,6 @@ export default function InteractiveMap({
       });
     });
 
-    // Handle initial selection zoom frame inside the current region
-    const initialExp = experiences[activeIndex] || experiences[0];
-    if (initialExp) {
-      const activeCoords = getExperienceCoords(initialExp, experiences) || [-15.0, -85.0];
-      map.setView(activeCoords, 12, { animate: false });
-    }
-
     return () => {
       map.remove();
       mapRef.current = null;
@@ -296,44 +295,39 @@ export default function InteractiveMap({
 
       // High performance DOM styling adjustments for beautiful interactive states
       experiences.forEach((mapItem) => {
-        const imgCont = document.getElementById(`marker-img-${mapItem.id}`);
-        const lblCont = document.getElementById(`marker-lbl-${mapItem.id}`);
-        const pinCont = document.getElementById(`marker-pin-${mapItem.id}`);
+        const marker = markersRef.current[mapItem.id];
+        if (!marker) return;
 
-        if (imgCont) {
-          if (mapItem.id === selectedId) {
+        if (mapItem.id === selectedId) {
+          if (!mapRef.current?.hasLayer(marker)) {
+            marker.addTo(mapRef.current!);
+          }
+
+          const imgCont = document.getElementById(`marker-img-${mapItem.id}`);
+          const lblCont = document.getElementById(`marker-lbl-${mapItem.id}`);
+          const pinCont = document.getElementById(`marker-pin-${mapItem.id}`);
+
+          if (imgCont) {
             imgCont.classList.remove('opacity-80', 'scale-100');
             imgCont.classList.add('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]', 'opacity-100');
-          } else {
-            imgCont.classList.remove('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]', 'opacity-100');
-            imgCont.classList.add('opacity-80', 'scale-100');
           }
-        }
 
-        if (lblCont) {
-          const textEl = lblCont.querySelector('p');
-          if (mapItem.id === selectedId) {
+          if (lblCont) {
+            const textEl = lblCont.querySelector('p');
             lblCont.classList.remove('opacity-0', 'scale-0');
             lblCont.classList.add('bg-[#D2A454]', 'border-[#D2A454]', 'scale-105', 'z-[999]', 'opacity-100');
             if (textEl) {
               textEl.classList.remove('text-[#F0F4F2]');
               textEl.classList.add('text-[#13304A]', 'font-extrabold');
             }
-          } else {
-            lblCont.classList.remove('bg-[#D2A454]', 'border-[#D2A454]', 'scale-105', 'z-[999]', 'opacity-100');
-            lblCont.classList.add('opacity-0', 'scale-0');
-            if (textEl) {
-              textEl.classList.add('text-[#F0F4F2]');
-              textEl.classList.remove('text-[#13304A]', 'font-extrabold');
-            }
           }
-        }
 
-        if (pinCont) {
-          if (mapItem.id === selectedId) {
+          if (pinCont) {
             pinCont.classList.add('opacity-0', 'scale-0');
-          } else {
-            pinCont.classList.remove('opacity-0', 'scale-0');
+          }
+        } else {
+          if (mapRef.current?.hasLayer(marker)) {
+            marker.remove();
           }
         }
       });
