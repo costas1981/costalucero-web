@@ -11,7 +11,7 @@ import {
   ChevronLeft, BarChart2, BookOpen, ChevronDown, Menu,
   ArrowUpRight, ArrowDownRight, Filter, Search, Star,
   Globe, Clock, Zap, Users, Activity, PieChart, Layers,
-  ChevronUp, LogOut, Hash, Home, Pencil, Trash2, Plus
+  ChevronUp, LogOut, Hash, Home, Pencil, Trash2, Plus, Mail
 } from 'lucide-react';
 
 interface AdminDashboardProps {
