@@ -183,23 +183,31 @@ export default function InteractiveMap({
       const markerImgUrl = (exp.imageUrls && exp.imageUrls.length > 0) ? exp.imageUrls[0] : LOGO_SVG_DATA_URI;
 
       // Airbnb style circular image marker with dynamic bottom name label (Perfect craftsmanship layout)
+      const isInitiallySelected = exp.id === selectedId;
+      const initialVisibility = isInitiallySelected ? 'opacity-100 scale-100' : 'opacity-0 scale-0';
+      const initialPinVisibility = isInitiallySelected ? 'opacity-0 scale-0' : 'opacity-100 scale-100';
+
       const customIcon = L.divIcon({
         className: 'custom-leaflet-marker-ele',
         html: `
           <div class="relative flex flex-col items-center justify-center pointer-events-auto" style="width: 80px; height: 80px; overflow: visible !important;">
             
-            <!-- Dynamic circular image thumb with pulsing ring effect inside -->
-            <div id="marker-img-${exp.id}" class="w-12 h-12 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_6px_20px_rgba(0,0,0,0.5)] overflow-hidden transition-all duration-300 flex items-center justify-center cursor-pointer transform scale-100 origin-center">
-              <img src="${markerImgUrl}" alt="${exp.title}" class="w-full h-full object-cover select-none pointer-events-none" referrerpolicy="no-referrer" loading="eager" decoding="async" />
+            <!-- Minimalist Clean Pin (Always visible when not active) -->
+            <div id="marker-pin-${exp.id}" class="absolute w-5 h-5 rounded-full bg-[#13304A] border-2 border-[#D2A454] shadow-md flex items-center justify-center z-10 transition-all duration-300 ${initialPinVisibility}">
+              <div class="w-1.5 h-1.5 rounded-full bg-[#D2A454] animate-pulse" />
             </div>
 
-            <!-- Mini category button marker positioned at bottom-right of avatar -->
-            <div class="absolute bottom-5 right-2.5 w-4.5 h-4.5 rounded-full ${pinColor} border border-[#13304A] text-white flex items-center justify-center shadow-md pointer-events-none transition-transform duration-300">
-              ${iconSvg}
+            <!-- Dynamic circular image thumb with pulsing ring effect inside -->
+            <div id="marker-img-${exp.id}" class="relative w-12 h-12 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all duration-300 flex items-center justify-center cursor-pointer transform origin-center z-20 ${initialVisibility}">
+              <img src="${markerImgUrl}" alt="${exp.title}" class="w-full h-full rounded-full object-cover select-none pointer-events-none" referrerpolicy="no-referrer" loading="eager" decoding="async" />
+              <!-- Mini category button marker positioned at bottom-right of avatar -->
+              <div class="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full ${pinColor} border border-[#13304A] text-white flex items-center justify-center shadow-md pointer-events-none transition-transform duration-300">
+                ${iconSvg}
+              </div>
             </div>
 
             <!-- Airbnb styled bottom metadata title pill -->
-            <div id="marker-lbl-${exp.id}" class="absolute top-[51px] bg-[#13304A]/95 backdrop-blur-sm border border-white/10 rounded-full px-2 py-0.5 shadow-md max-w-[85px] transition-all duration-300 pointer-events-none">
+            <div id="marker-lbl-${exp.id}" class="absolute top-[55px] bg-[#13304A]/95 backdrop-blur-sm border border-white/10 rounded-full px-2 py-0.5 shadow-md max-w-[85px] transition-all duration-300 pointer-events-none z-20 ${initialVisibility}">
               <p class="font-sans text-[7px] font-bold text-[#F0F4F2] truncate tracking-tight uppercase">${exp.title}</p>
             </div>
 
@@ -217,11 +225,17 @@ export default function InteractiveMap({
         setHoveredExpId(exp.id);
         const imgCont = document.getElementById(`marker-img-${exp.id}`);
         const lblCont = document.getElementById(`marker-lbl-${exp.id}`);
+        const pinCont = document.getElementById(`marker-pin-${exp.id}`);
         if (imgCont && exp.id !== selectedId) {
-          imgCont.classList.add('scale-115', 'ring-2', 'ring-[#D2A454]/40');
+          imgCont.classList.remove('opacity-0', 'scale-0');
+          imgCont.classList.add('opacity-100', 'scale-110', 'ring-2', 'ring-[#D2A454]/40');
         }
         if (lblCont && exp.id !== selectedId) {
-          lblCont.classList.add('bg-[#13304A]', 'border-[#D2A454]/30');
+          lblCont.classList.remove('opacity-0', 'scale-0');
+          lblCont.classList.add('opacity-100', 'scale-100', 'bg-[#13304A]', 'border-[#D2A454]/30');
+        }
+        if (pinCont && exp.id !== selectedId) {
+          pinCont.classList.add('opacity-0', 'scale-0');
         }
       });
 
@@ -229,11 +243,17 @@ export default function InteractiveMap({
         setHoveredExpId(null);
         const imgCont = document.getElementById(`marker-img-${exp.id}`);
         const lblCont = document.getElementById(`marker-lbl-${exp.id}`);
+        const pinCont = document.getElementById(`marker-pin-${exp.id}`);
         if (imgCont && exp.id !== selectedId) {
-          imgCont.classList.remove('scale-115', 'ring-2', 'ring-[#D2A454]/40');
+          imgCont.classList.add('opacity-0', 'scale-0');
+          imgCont.classList.remove('opacity-100', 'scale-110', 'ring-2', 'ring-[#D2A454]/40');
         }
         if (lblCont && exp.id !== selectedId) {
-          lblCont.classList.remove('bg-[#13304A]', 'border-[#D2A454]/30');
+          lblCont.classList.add('opacity-0', 'scale-0');
+          lblCont.classList.remove('opacity-100', 'scale-100', 'bg-[#13304A]', 'border-[#D2A454]/30');
+        }
+        if (pinCont && exp.id !== selectedId) {
+          pinCont.classList.remove('opacity-0', 'scale-0');
         }
       });
 
@@ -285,31 +305,42 @@ export default function InteractiveMap({
       experiences.forEach((mapItem) => {
         const imgCont = document.getElementById(`marker-img-${mapItem.id}`);
         const lblCont = document.getElementById(`marker-lbl-${mapItem.id}`);
+        const pinCont = document.getElementById(`marker-pin-${mapItem.id}`);
 
         if (imgCont) {
           if (mapItem.id === selectedId) {
-            imgCont.classList.add('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]');
-            imgCont.classList.remove('scale-100');
+            imgCont.classList.remove('opacity-0', 'scale-0');
+            imgCont.classList.add('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]', 'opacity-100');
           } else {
-            imgCont.classList.remove('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]');
-            imgCont.classList.add('scale-100');
+            imgCont.classList.remove('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]', 'opacity-100');
+            imgCont.classList.add('opacity-0', 'scale-0');
           }
         }
 
         if (lblCont) {
           const textEl = lblCont.querySelector('p');
           if (mapItem.id === selectedId) {
-            lblCont.classList.add('bg-[#D2A454]', 'border-[#D2A454]', 'scale-105', 'z-[999]');
+            lblCont.classList.remove('opacity-0', 'scale-0');
+            lblCont.classList.add('bg-[#D2A454]', 'border-[#D2A454]', 'scale-105', 'z-[999]', 'opacity-100');
             if (textEl) {
               textEl.classList.remove('text-[#F0F4F2]');
               textEl.classList.add('text-[#13304A]', 'font-extrabold');
             }
           } else {
-            lblCont.classList.remove('bg-[#D2A454]', 'border-[#D2A454]', 'scale-105', 'z-[999]');
+            lblCont.classList.remove('bg-[#D2A454]', 'border-[#D2A454]', 'scale-105', 'z-[999]', 'opacity-100');
+            lblCont.classList.add('opacity-0', 'scale-0');
             if (textEl) {
               textEl.classList.add('text-[#F0F4F2]');
               textEl.classList.remove('text-[#13304A]', 'font-extrabold');
             }
+          }
+        }
+
+        if (pinCont) {
+          if (mapItem.id === selectedId) {
+            pinCont.classList.add('opacity-0', 'scale-0');
+          } else {
+            pinCont.classList.remove('opacity-0', 'scale-0');
           }
         }
       });
