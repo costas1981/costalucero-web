@@ -222,7 +222,7 @@ export default function App() {
     supabase.from('interactions').insert({
       experience_id: experience.id,
       event_type: 'drawer_open'
-    }).catch(() => {}); // silenciar si tabla no existe aún
+    }).then(() => {}, () => {}); // silenciar si tabla no existe aún o falla
   };
 
   const handleOpenBookingFromFeed = () => {
