@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Experience } from 'shared';
 import { 
   MapPin, Compass, Heart, MessageCircle, Sparkles, 
-  Volume2, VolumeX, Navigation, Share2, Eye 
+  Volume2, VolumeX, Navigation, Share2, Eye, Star
 } from 'lucide-react';
 import Hls from 'hls.js';
 
@@ -430,11 +430,32 @@ export const FeedItem = React.memo(function FeedItem({
           </div>
 
           {exp.location && (
-            <div className="mb-5 flex items-center gap-1.5 justify-start text-[#D2A454] font-mono text-[9px] tracking-[0.15em] uppercase font-bold drop-shadow-md">
+            <div className="mb-3 flex items-center gap-1.5 justify-start text-[#D2A454] font-mono text-[9px] tracking-[0.15em] uppercase font-bold drop-shadow-md">
               <MapPin className="w-3.5 h-3.5 shrink-0" />
               <span>{exp.location}</span>
             </div>
           )}
+
+          {/* BADGE DE TESTIMONIOS — Rating promedio + autor */}
+          {exp.testimonials && exp.testimonials.length > 0 && (() => {
+            const avgRating = (exp.testimonials.reduce((acc, t) => acc + (t.rating || 5), 0) / exp.testimonials.length).toFixed(1);
+            const lastTestimonial = exp.testimonials[exp.testimonials.length - 1];
+            return (
+              <div className="mb-4 flex items-center gap-2 bg-[#081624]/50 backdrop-blur-sm border border-white/10 rounded-xl px-2.5 py-1.5 w-fit">
+                <div className="flex items-center gap-1">
+                  <Star className="w-3 h-3 text-[#D2A454] fill-[#D2A454]" />
+                  <span className="font-sans text-[10px] font-bold text-[#D2A454]">{avgRating}</span>
+                </div>
+                <div className="w-px h-3 bg-white/20" />
+                <span className="font-sans text-[9px] text-stone-300 truncate max-w-[120px]">
+                  {lastTestimonial.name || lastTestimonial.author || 'Huésped'}
+                </span>
+                <span className="font-mono text-[7px] text-stone-500 uppercase tracking-wider">
+                  &middot; {exp.testimonials.length} reseña{exp.testimonials.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+            );
+          })()}
 
           <motion.button
             id={`btn-ver-experiencia-${exp.id}`}

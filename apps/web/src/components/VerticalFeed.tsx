@@ -237,10 +237,28 @@ export default function VerticalFeed({
   onUpdateExperience,
 }: VerticalFeedProps) {
   const [localExperiences, setLocalExperiences] = useState<Experience[]>(experiences);
+  const [activeFilter, setActiveFilter] = useState<string>('todos');
   const [newReviewText, setNewReviewText] = useState('');
   const [newReviewRating, setNewReviewRating] = useState(5);
 
-  const activeExp = localExperiences[activeIndex];
+  // Derivar experiencias filtradas
+  const localFiltered = activeFilter === 'todos'
+    ? localExperiences
+    : localExperiences.filter(e => e.genre === activeFilter);
+
+  // Obtener los géneros que existen en el dataset
+  const availableGenres = Array.from(new Set(localExperiences.map(e => e.genre)));
+  const genreLabels: Record<string, string> = {
+    todos: '✨ Todos',
+    hospedaje: '🏡 Hospedaje',
+    restaurante: '🍽️ Restaurante',
+    atractivo: '🗺️ Atractivo',
+    ruta: '🧭 Ruta',
+    producto: '🛍️ Producto',
+    general: '🌊 General',
+  };
+
+  const activeExp = localFiltered[activeIndex];
 
   const handleAddReview = (targetExpId: string) => {
     if (!newReviewText.trim()) return;
@@ -413,6 +431,29 @@ export default function VerticalFeed({
       id="feed-viewport"
       className="relative w-full h-screen overflow-hidden bg-[#081624]"
     >
+      {/* BARRA DE FILTROS POR CATEGORÍA — Pills flotantes */}
+      {availableGenres.length > 1 && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3 py-1.5 bg-[#081624]/70 backdrop-blur-md rounded-full border border-white/10 shadow-xl pointer-events-auto max-w-[90vw] overflow-x-auto"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {['todos', ...availableGenres].map(genre => (
+            <button
+              key={genre}
+              onClick={() => {
+                setActiveFilter(genre);
+                setActiveIndex(0);
+              }}
+              className={`flex-shrink-0 px-3 py-1 rounded-full font-mono text-[8px] tracking-widest uppercase font-bold transition-all duration-200 cursor-pointer ${
+                activeFilter === genre
+                  ? 'bg-[#D2A454] text-[#081624] shadow-[0_0_12px_rgba(210,164,84,0.4)]'
+                  : 'text-stone-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              {genreLabels[genre] || genre}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         ref={scrollContainerRef}
         className="w-full h-full snap-y snap-mandatory overflow-y-scroll scroll-smooth"
@@ -421,7 +462,7 @@ export default function VerticalFeed({
           msOverflowStyle: 'none',
         }}
       >
-        {localExperiences.map((exp, idx) => {
+        {localFiltered.map((exp, idx) => {
           const isCurrentlyActive = idx === activeIndex;
           const isCurrentlyAdjacent = idx === activeIndex + 1 || idx === activeIndex - 1;
           const shouldRenderContent = isCurrentlyActive || isCurrentlyAdjacent;

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Experience, mapDatabaseToExperience } from 'shared';
 import { supabase } from './supabase';
@@ -151,6 +151,30 @@ export default function App() {
     scriptTag.textContent = JSON.stringify(generateJsonLd(activeExp), null, 2);
   }, [activeIndex, localExperiences]);
 
+  // Tracking real de vistas de experiencias en Supabase
+  const viewTrackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const activeExp = localExperiences[activeIndex];
+    if (!activeExp || activeExp.id === 'global-host') return;
+    
+    // Debounce de 1 segundo para registrar solo vistas sostenidas
+    if (viewTrackTimerRef.current) clearTimeout(viewTrackTimerRef.current);
+    viewTrackTimerRef.current = setTimeout(() => {
+      supabase.from('interactions').insert({
+        experience_id: activeExp.id,
+        event_type: 'view'
+      }).then(({ error }) => {
+        if (error && !error.message.includes('schema cache')) {
+          // La tabla puede no existir aún, silenciar el error
+        }
+      });
+    }, 1000);
+
+    return () => {
+      if (viewTrackTimerRef.current) clearTimeout(viewTrackTimerRef.current);
+    };
+  }, [activeIndex, localExperiences]);
+
   // Dialog overlay triggers
   const [selectedDetailsExp, setSelectedDetailsExp] = useState<Experience | null>(null);
   const [selectedBookingExp, setSelectedBookingExp] = useState<Experience | null>(null);
@@ -194,6 +218,11 @@ export default function App() {
     if (experience && experience.genre) {
       recordInteraction(experience.genre, 5);
     }
+    // Tracking real: apertura de ficha de detalle
+    supabase.from('interactions').insert({
+      experience_id: experience.id,
+      event_type: 'drawer_open'
+    }).catch(() => {}); // silenciar si tabla no existe aún
   };
 
   const handleOpenBookingFromFeed = () => {

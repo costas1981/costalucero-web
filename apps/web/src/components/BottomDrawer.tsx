@@ -275,14 +275,7 @@ export default function BottomDrawer({ experience, onClose, onOpenBooking }: Bot
           <div className="w-12 h-1 rounded-full bg-[#D2A454]/40 hover:bg-[#D2A454] transition-colors duration-300" />
         </div>
 
-        {/* Floating Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-40 w-10 h-10 rounded-full border border-white/10 bg-[#081624]/85 backdrop-blur-md flex items-center justify-center text-[#F0F4F2] hover:border-[#D2A454] hover:text-[#D2A454] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer shadow-lg"
-          aria-label="Cerrar detalles"
-        >
-          <X className="w-4 h-4" />
-        </button>
+
 
         {/* Content Viewport scrollable */}
         <div className="overflow-y-auto flex-grow scrollbar-thin scrollbar-thumb-[#D2A454]/20 space-y-6">
@@ -758,46 +751,49 @@ export default function BottomDrawer({ experience, onClose, onOpenBooking }: Bot
 
         </div>
 
-        {/* Universal integrated action bar: Price directly merged into a sophisticated brand WhatsApp booking button */}
+        {/* ── BARRA DE ACCIÓN INFERIOR: CERRAR + WHATSAPP ── */}
         {(() => {
           const hasValidPrice = experience.bookingPrice && experience.bookingPrice.trim() !== '—' && experience.bookingPrice.trim() !== '';
           const showPrice = experience.genre !== 'general' && hasValidPrice;
-          
+
           return (
-            <div className="p-4 md:p-5 bg-[#13304A] border-t border-white/5 flex justify-center pointer-events-auto z-10 shadow-[0_-8px_25px_rgba(0,0,0,0.15)]">
+            <div className="px-4 pb-5 pt-3 bg-[#0D1F30] border-t border-white/5 flex items-center gap-3 pointer-events-auto z-10 shadow-[0_-10px_30px_rgba(0,0,0,0.35)]">
+
+              {/* BOTÓN CERRAR — izquierda, compacto */}
+              <button
+                onClick={onClose}
+                aria-label="Cerrar ficha"
+                className="flex-shrink-0 flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-2xl border border-white/10 bg-[#081624]/70 text-stone-400 hover:text-white hover:border-white/30 active:scale-95 transition-all duration-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                <span className="font-mono text-[7px] tracking-wider uppercase">Cerrar</span>
+              </button>
+
+              {/* BOTÓN WHATSAPP — principal, ocupa el resto */}
               <a
                 href={bookingDetails.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`w-full max-w-md flex items-center ${
-                  !showPrice ? 'justify-center gap-4' : 'justify-between'
-                } px-5.5 py-3.5 md:py-4.5 rounded-xl bg-[#13304A] hover:bg-[#1C4163] border border-[#D2A454]/35 hover:border-[#D2A454]/65 transition-all duration-300 shadow-xl cursor-pointer group text-white font-sans`}
+                className="flex-1 flex items-center justify-between px-4 py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1DB954] active:scale-[0.98] transition-all duration-200 shadow-[0_4px_20px_rgba(37,211,102,0.35)] cursor-pointer group"
               >
-                {/* Quick action details */}
                 <div className="flex items-center gap-3">
-                  <div className="relative w-8 h-8 rounded-full bg-[#25D366]/10 flex items-center justify-center text-[#25D366] border border-[#25D366]/20 group-hover:bg-[#25D366] group-hover:text-white transition-all duration-300 flex-shrink-0">
-                    <MessageCircle className="w-4 h-4 fill-current" />
-                    <span className="absolute top-0 right-0 w-2 h-2 bg-[#25D366] rounded-full animate-ping" />
-                    <span className="absolute top-0 right-0 w-2 h-2 bg-[#25D366] rounded-full" />
+                  <div className="relative w-8 h-8 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
+                    <MessageCircle className="w-4 h-4 text-white fill-white" />
+                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-white rounded-full animate-ping opacity-75" />
+                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-white rounded-full" />
                   </div>
                   <div className="text-left">
-                    <span className="font-mono text-[7px] text-[#D2A454]/80 tracking-[0.2em] block uppercase mb-0.5">{bookingDetails.labelSub}</span>
-                    <span className="font-sans text-[10px] md:text-xs font-semibold tracking-wider uppercase group-hover:text-[#F0F4F2]/90 transition-colors">
+                    <span className="font-mono text-[7px] text-white/70 tracking-[0.2em] block uppercase mb-0.5">{bookingDetails.labelSub}</span>
+                    <span className="font-sans text-xs font-bold tracking-wider uppercase text-white">
                       {bookingDetails.label}
                     </span>
                   </div>
                 </div>
 
-                {/* Elegant luxury gold divider */}
-                {showPrice && (
-                  <div className="h-6 w-px bg-[#D2A454]/20 mx-3" />
-                )}
-
-                {/* Integrated Price block */}
                 {showPrice && (
                   <div className="text-right flex-shrink-0">
-                    <span className="font-mono text-[8px] text-[#F0F4F2]/50 block tracking-widest uppercase">TARIFAS</span>
-                    <span className="font-serif text-sm md:text-base lg:text-lg font-semibold text-white tracking-wide block mt-0.5">
+                    <span className="font-mono text-[8px] text-white/60 block tracking-widest uppercase">DESDE</span>
+                    <span className="font-serif text-sm font-bold text-white tracking-wide block mt-0.5">
                       {formatBookingPrice(experience.bookingPrice)}
                     </span>
                   </div>
