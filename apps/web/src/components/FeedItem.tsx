@@ -29,22 +29,35 @@ const TikTokVideoPlayer = React.memo(function TikTokVideoPlayer({
     const video = videoRef.current;
     if (!video) return;
 
-    if (!isActive && !isAdjacent) {
+    const shouldLoad = isActive || isAdjacent;
+
+    if (!shouldLoad) {
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
-      video.src = '';
-      video.load();
+      if (video.src) {
+        video.src = '';
+        video.load();
+      }
+      return;
+    }
+
+    // Bypasear conflicto de cache de peticiones parciales (net::ERR_CACHE_OPERATION_NOT_SUPPORTED)
+    const finalSrc = src.endsWith('.m3u8') 
+      ? src 
+      : `${src}${src.includes('?') ? '&' : '?'}_cb=${SESSION_BUSTER}`;
+
+    // Si el video actual ya tiene asignado este src, evitamos reasignarlo y recargarlo
+    // Esto previene que se interrumpan las peticiones de rango en curso en Chrome/Safari
+    let cleanCurrentSrc = video.src ? decodeURIComponent(video.src) : '';
+    let cleanTargetSrc = finalSrc ? decodeURIComponent(new URL(finalSrc, window.location.origin).href) : '';
+
+    if (cleanCurrentSrc === cleanTargetSrc) {
       return;
     }
 
     const loadVideo = () => {
-      // Bypasear conflicto de cache de peticiones parciales (net::ERR_CACHE_OPERATION_NOT_SUPPORTED)
-      const finalSrc = src.endsWith('.m3u8') 
-        ? src 
-        : `${src}${src.includes('?') ? '&' : '?'}_cb=${SESSION_BUSTER}`;
-
       if (src.endsWith('.m3u8')) {
         if (video.canPlayType('application/vnd.apple.mpegurl')) {
           video.src = finalSrc;
@@ -71,10 +84,7 @@ const TikTokVideoPlayer = React.memo(function TikTokVideoPlayer({
     loadVideo();
 
     return () => {
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
+      // No destruimos Hls en el cleanup del cambio de estado si el componente sigue montado
     };
   }, [src, isActive, isAdjacent]);
 
