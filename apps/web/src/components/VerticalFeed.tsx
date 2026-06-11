@@ -224,6 +224,7 @@ interface VerticalFeedProps {
   toggleMapView: () => void;
   isMapView: boolean;
   onUpdateExperience?: (id: string, updatedFields: Partial<Experience>) => void;
+  onOpenBooking: (experience: Experience) => void;
 }
 
 export default function VerticalFeed({
@@ -235,6 +236,7 @@ export default function VerticalFeed({
   toggleMapView,
   isMapView,
   onUpdateExperience,
+  onOpenBooking,
 }: VerticalFeedProps) {
   const [localExperiences, setLocalExperiences] = useState<Experience[]>(experiences);
   const [activeFilter, setActiveFilter] = useState<string>('todos');
@@ -472,6 +474,7 @@ export default function VerticalFeed({
                   initialIsLiked={likedStatus[exp.id] || false}
                   initialLikesCount={likes[exp.id] || 42}
                   onLikeToggle={handleLikeToggle}
+                  onOpenBooking={onOpenBooking}
                 />
               ) : null}
             </div>

@@ -349,6 +349,7 @@ export default function App() {
                     toggleMapView={handleToggleMapView}
                     isMapView={isMapView}
                     onUpdateExperience={handleUpdateExperience}
+                    onOpenBooking={setSelectedBookingExp}
                   />
                 </motion.div>
               ) : (
