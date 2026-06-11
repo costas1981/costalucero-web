@@ -254,14 +254,12 @@ app.use((req, res, next) => {
   next();
 });
 
-// Endpoint to upload images to Supabase Storage
+// Endpoint to upload images to Cloudflare R2 (with Supabase fallback)
 app.post('/api/upload-image', upload.single('file'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No se ha subido ningún archivo.' });
   }
 
-  const bucketName = 'costalucero-media';
-  
   // Generar nombre de archivo único con extensión .webp
   const fileHash = crypto.randomBytes(8).toString('hex');
   const fileName = `gallery-${Date.now()}-${fileHash}.webp`;
@@ -272,21 +270,48 @@ app.post('/api/upload-image', upload.single('file'), async (req, res) => {
       .webp({ quality: 80 })
       .toBuffer();
 
-    const { data, error } = await supabaseAdmin.storage
-      .from(bucketName)
-      .upload(fileName, webpBuffer, {
-        contentType: 'image/webp',
-        upsert: true,
-      });
+    const bucketName = process.env.CLOUDFLARE_R2_BUCKET_NAME || 'vivmov-media';
+    console.log(`Subiendo imagen WebP a Cloudflare R2 (Bucket: ${bucketName})...`);
 
-    if (error) throw error;
+    await r2Client.send(new PutObjectCommand({
+      Bucket: bucketName,
+      Key: fileName,
+      Body: webpBuffer,
+      ContentType: 'image/webp',
+    }));
 
-    const { data: urlData } = supabaseAdmin.storage.from(bucketName).getPublicUrl(fileName);
+    console.log('Imagen subida con éxito a Cloudflare R2:', fileName);
 
-    return res.json({ url: urlData.publicUrl });
-  } catch (err: any) {
-    console.error('Error al procesar/subir imagen a Supabase Storage:', err);
-    return res.status(500).json({ error: 'Fallo al procesar o almacenar la imagen.', details: err.message });
+    const publicUrlBase = process.env.CLOUDFLARE_R2_PUBLIC_URL || 'https://pub-95b86a80759c4b509a707190af713fe1.r2.dev';
+    const imageUrl = `${publicUrlBase}/${fileName}`;
+    
+    return res.json({ url: imageUrl });
+  } catch (r2Err: any) {
+    console.error('Error al subir imagen a Cloudflare R2:', r2Err.message || r2Err);
+    console.log('Intentando fallback a Supabase Storage...');
+    
+    // Fallback to Supabase Storage
+    const sbBucketName = 'costalucero-media';
+    try {
+      const webpBuffer = await sharp(req.file.buffer)
+        .webp({ quality: 80 })
+        .toBuffer();
+
+      const { data, error } = await supabaseAdmin.storage
+        .from(sbBucketName)
+        .upload(fileName, webpBuffer, {
+          contentType: 'image/webp',
+          upsert: true,
+        });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabaseAdmin.storage.from(sbBucketName).getPublicUrl(fileName);
+      return res.json({ url: urlData.publicUrl });
+    } catch (err: any) {
+      console.error('Error al subir imagen a Supabase Storage (Fallback):', err);
+      return res.status(500).json({ error: 'Fallo al procesar o almacenar la imagen.', details: err.message });
+    }
   }
 });
 
