@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Experience, MenuItem, AtractivoDetails, LocalProductItem, CompactStats, PremiumAmenity } from 'shared';
+import { Experience, MenuItem, AtractivoDetails, LocalProductItem, CompactStats, PremiumAmenity, Lead, Reserva } from 'shared';
+import { supabase } from '../supabase';
 import {
   TrendingUp, Eye, Heart, MessageSquare, Compass,
   MapPin, CheckCircle, ExternalLink, Calendar,
@@ -42,32 +43,6 @@ interface GanttCellState {
   origin?: 'iCal' | 'Manual' | 'Directo';
 }
 
-interface Lead {
-  id: string;
-  name: string;
-  origin: string;
-  targetExperience: string;
-  valueScore: number;
-  stage: 'explorer' | 'chat' | 'process' | 'confirmed';
-  notes: string;
-}
-
-interface Reserva {
-  id: string;
-  guestName: string;
-  guestEmail: string;
-  guestOrigin: string;
-  experience: string;
-  experienceId: string;
-  checkIn: string;
-  checkOut: string;
-  nights: number;
-  total: string;
-  canal: 'Directo' | 'iCal' | 'WhatsApp' | 'Referido';
-  status: 'pendiente' | 'confirmada' | 'checkin-hoy' | 'checkout-hoy' | 'cancelada' | 'completada';
-  createdAt: string;
-}
-
 // ============================================================
 // VIDEO KPI DATA HELPER
 // ============================================================
@@ -75,38 +50,13 @@ const getVideoKpiData = (expId: string, title: string, leads: Lead[], reservas: 
   const leadsForExp = leads.filter(l => l.targetExperience === title).length;
   const resForExp = reservas.filter(r => r.experienceId === expId || r.experience === title).length;
   
-  if (leadsForExp === 0 && resForExp === 0) {
-    return {
-      views: 0,
-      avgWatchTime: '0.0 min',
-      whatsappClicks: 0,
-      conversionRate: '0.0%',
-      totalDwellTime: '0.0 horas',
-      retention: [
-        { time: '0s', pct: 0 },
-        { time: '5s', pct: 0 },
-        { time: '10s', pct: 0 },
-        { time: '20s', pct: 0 },
-        { time: '30s', pct: 0 }
-      ]
-    };
-  }
-
-  const views = (leadsForExp * 45) + (resForExp * 120);
-  const whatsappClicks = (leadsForExp * 2) + resForExp;
-  const avgWatchTime = '2.1 min';
-  const conversionRate = views > 0 ? ((whatsappClicks / views) * 100).toFixed(1) + '%' : '0.0%';
-  const totalDwellTime = views > 0 ? ((views * 2.1) / 60).toFixed(1) + ' horas' : '0.0 horas';
+  // Usar datos reales de interacciones (esto se podrá expandir con una tabla de tracking real)
+  const views = 0; // Se mantiene en 0 hasta que implementemos tracking real
+  const whatsappClicks = 0; // Se mantiene en 0 hasta que implementemos tracking real
+  const avgWatchTime = '0.0 min';
+  const conversionRate = leadsForExp > 0 ? ((resForExp / leadsForExp) * 100).toFixed(1) + '%' : '0.0%';
+  const totalDwellTime = '0.0 horas';
   
-  let hash = 0;
-  for (let i = 0; i < expId.length; i++) {
-    hash = expId.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const r5 = Math.abs((hash % 10) + 80);
-  const r10 = Math.abs((hash % 10) + 60);
-  const r20 = Math.abs((hash % 10) + 40);
-  const r30 = Math.abs((hash % 10) + 25);
-
   return {
     views,
     avgWatchTime,
@@ -114,11 +64,11 @@ const getVideoKpiData = (expId: string, title: string, leads: Lead[], reservas: 
     conversionRate,
     totalDwellTime,
     retention: [
-      { time: '0s', pct: 100 },
-      { time: '5s', pct: r5 },
-      { time: '10s', pct: r10 },
-      { time: '20s', pct: r20 },
-      { time: '30s', pct: r30 }
+      { time: '0s', pct: 0 },
+      { time: '5s', pct: 0 },
+      { time: '10s', pct: 0 },
+      { time: '20s', pct: 0 },
+      { time: '30s', pct: 0 }
     ]
   };
 };
@@ -426,13 +376,13 @@ export default function AdminDashboard({
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.details || errorData.error || 'Fallo en la subida a Cloudflare/Supabase.');
+        throw new Error(errorData.details || errorData.error || 'Fallo en la subida a Cloudflare.');
       }
 
       const data = await response.json();
       if (data.url) {
         setEditVideoUrl(data.url);
-        triggerNotification('Vídeo subido con éxito');
+        triggerNotification('Vídeo subido con éxito a Cloudflare');
       }
     } catch (err: any) {
       console.error(err);
@@ -1062,10 +1012,9 @@ export default function AdminDashboard({
 
   const funnelChartData = Array.from({ length: 15 }).map((_, idx) => {
     const day = idx + 1;
-    const factor = [0.4, 0.5, 0.7, 0.8, 0.6, 0.9, 1.0, 1.1, 0.9, 1.0, 1.2, 1.3, 1.4, 1.5, 1.6][idx];
-    const dayViews = Math.round((totalViews / 15) * factor);
-    const dayImps = Math.round(dayViews * 5.2);
-    const dayDwell = parseFloat((dayViews * 0.008).toFixed(1));
+    const dayViews = 0;
+    const dayImps = 0;
+    const dayDwell = 0;
     return {
       day,
       videoPlaybacks: dayViews,
@@ -1074,14 +1023,12 @@ export default function AdminDashboard({
     };
   });
 
-  const totalImps = totalViews * 5;
-  const avgDwellTimeStr = totalViews > 0 ? "2.1 min med." : "0.0 min med.";
-  const totalMapClicks = Math.round(totalViews * 0.15);
-  const totalWaClicks = experiences.reduce((sum, exp) => {
-    return sum + getVideoKpiData(exp.id, exp.title, leads, reservas).whatsappClicks;
-  }, 0);
-  const totalFavs = Math.round(totalViews * 0.05);
-  const clicksToLeadPct = totalMapClicks > 0 ? Math.round((leads.length / totalMapClicks) * 100) : 0;
+  const totalImps = 0;
+  const avgDwellTimeStr = "0.0 min med.";
+  const totalMapClicks = 0;
+  const totalWaClicks = 0;
+  const totalFavs = 0;
+  const clicksToLeadPct = 0;
   const confirmedReservasCount = reservas.filter(r => r.status === 'confirmada').length;
 
 

@@ -9,6 +9,7 @@ import { createClient } from '@supabase/supabase-js';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import multer from 'multer';
 import crypto from 'crypto';
+import sharp from 'sharp';
 
 const generateSlug = (title: string): string => {
   return title
@@ -238,9 +239,13 @@ const upload = multer({
   }
 });
 
-// Enable CORS for admin dashboard (http://localhost:3001)
+// Enable CORS for admin dashboard (http://localhost:3001 and production domain)
+const allowedOrigins = ['http://localhost:3001', 'https://admin.costalucero.com'];
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', 'http://localhost:3001');
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+  }
   res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') {
@@ -257,16 +262,20 @@ app.post('/api/upload-image', upload.single('file'), async (req, res) => {
 
   const bucketName = 'costalucero-media';
   
-  // Generar nombre de archivo único
+  // Generar nombre de archivo único con extensión .webp
   const fileHash = crypto.randomBytes(8).toString('hex');
-  const fileExtension = path.extname(req.file.originalname) || '.jpg';
-  const fileName = `gallery-${Date.now()}-${fileHash}${fileExtension}`;
+  const fileName = `gallery-${Date.now()}-${fileHash}.webp`;
 
   try {
+    // Optimizar y convertir a WebP usando sharp
+    const webpBuffer = await sharp(req.file.buffer)
+      .webp({ quality: 80 })
+      .toBuffer();
+
     const { data, error } = await supabaseAdmin.storage
       .from(bucketName)
-      .upload(fileName, req.file.buffer, {
-        contentType: req.file.mimetype,
+      .upload(fileName, webpBuffer, {
+        contentType: 'image/webp',
         upsert: true,
       });
 
@@ -276,8 +285,8 @@ app.post('/api/upload-image', upload.single('file'), async (req, res) => {
 
     return res.json({ url: urlData.publicUrl });
   } catch (err: any) {
-    console.error('Error al subir imagen a Supabase Storage:', err);
-    return res.status(500).json({ error: 'Fallo al almacenar la imagen en storage.', details: err.message });
+    console.error('Error al procesar/subir imagen a Supabase Storage:', err);
+    return res.status(500).json({ error: 'Fallo al procesar o almacenar la imagen.', details: err.message });
   }
 });
 
