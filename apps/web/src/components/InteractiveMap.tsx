@@ -184,30 +184,23 @@ export default function InteractiveMap({
 
       // Airbnb style circular image marker with dynamic bottom name label (Perfect craftsmanship layout)
       const isInitiallySelected = exp.id === selectedId;
-      const initialVisibility = isInitiallySelected ? 'opacity-100 scale-100' : 'opacity-0 scale-0';
-      const initialPinVisibility = isInitiallySelected ? 'opacity-0 scale-0' : 'opacity-100 scale-100';
 
       const customIcon = L.divIcon({
         className: 'custom-leaflet-marker-ele',
         html: `
           <div class="relative flex flex-col items-center justify-center pointer-events-auto" style="width: 80px; height: 80px; overflow: visible !important;">
             
-            <!-- Minimalist Clean Pin (Always visible when not active) -->
-            <div id="marker-pin-${exp.id}" class="absolute w-5 h-5 rounded-full bg-[#13304A] border-2 border-[#D2A454] shadow-md flex items-center justify-center z-10 transition-all duration-300 ${initialPinVisibility}">
-              <div class="w-1.5 h-1.5 rounded-full bg-[#D2A454] animate-pulse" />
-            </div>
-
-            <!-- Dynamic circular image thumb with pulsing ring effect inside -->
-            <div id="marker-img-${exp.id}" class="relative w-12 h-12 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all duration-300 flex items-center justify-center cursor-pointer transform origin-center z-20 ${initialVisibility}">
+            <!-- Dynamic circular image thumb (Always visible, smaller by default, expands on selection) -->
+            <div id="marker-img-${exp.id}" class="relative w-8 h-8 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-300 flex items-center justify-center cursor-pointer transform origin-center z-20 ${isInitiallySelected ? 'w-12 h-12 scale-125 ring-4 ring-[#D2A454]/75 z-[999]' : 'scale-100'}">
               <img src="${markerImgUrl}" alt="${exp.title}" class="w-full h-full rounded-full object-cover select-none pointer-events-none" referrerpolicy="no-referrer" loading="eager" decoding="async" />
-              <!-- Mini category button marker positioned at bottom-right of avatar -->
-              <div class="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full ${pinColor} border border-[#13304A] text-white flex items-center justify-center shadow-md pointer-events-none transition-transform duration-300">
+              <!-- Mini category button marker positioned at bottom-right - visible only when active -->
+              <div id="marker-cat-${exp.id}" class="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full ${pinColor} border border-[#13304A] text-white flex items-center justify-center shadow-md pointer-events-none transition-all duration-300 ${isInitiallySelected ? 'opacity-100 scale-100' : 'opacity-0 scale-0'}">
                 ${iconSvg}
               </div>
             </div>
 
-            <!-- Airbnb styled bottom metadata title pill -->
-            <div id="marker-lbl-${exp.id}" class="absolute top-[55px] bg-[#13304A]/95 backdrop-blur-sm border border-white/10 rounded-full px-2 py-0.5 shadow-md max-w-[85px] transition-all duration-300 pointer-events-none z-20 ${initialVisibility}">
+            <!-- Airbnb styled bottom metadata title pill - visible only when active -->
+            <div id="marker-lbl-${exp.id}" class="absolute top-[55px] bg-[#13304A]/95 backdrop-blur-sm border border-white/10 rounded-full px-2 py-0.5 shadow-md max-w-[85px] transition-all duration-300 pointer-events-none z-20 ${isInitiallySelected ? 'opacity-100 scale-100 z-[999]' : 'opacity-0 scale-0'}">
               <p class="font-sans text-[7px] font-bold text-[#F0F4F2] truncate tracking-tight uppercase">${exp.title}</p>
             </div>
 
@@ -225,17 +218,17 @@ export default function InteractiveMap({
         setHoveredExpId(exp.id);
         const imgCont = document.getElementById(`marker-img-${exp.id}`);
         const lblCont = document.getElementById(`marker-lbl-${exp.id}`);
-        const pinCont = document.getElementById(`marker-pin-${exp.id}`);
+        const catCont = document.getElementById(`marker-cat-${exp.id}`);
         if (imgCont && exp.id !== selectedId) {
-          imgCont.classList.remove('opacity-0', 'scale-0');
-          imgCont.classList.add('opacity-100', 'scale-110', 'ring-2', 'ring-[#D2A454]/40');
+          imgCont.classList.add('w-12', 'h-12', 'scale-110', 'ring-2', 'ring-[#D2A454]/40');
         }
         if (lblCont && exp.id !== selectedId) {
           lblCont.classList.remove('opacity-0', 'scale-0');
           lblCont.classList.add('opacity-100', 'scale-100', 'bg-[#13304A]', 'border-[#D2A454]/30');
         }
-        if (pinCont && exp.id !== selectedId) {
-          pinCont.classList.add('opacity-0', 'scale-0');
+        if (catCont && exp.id !== selectedId) {
+          catCont.classList.remove('opacity-0', 'scale-0');
+          catCont.classList.add('opacity-100', 'scale-100');
         }
       });
 
@@ -243,17 +236,17 @@ export default function InteractiveMap({
         setHoveredExpId(null);
         const imgCont = document.getElementById(`marker-img-${exp.id}`);
         const lblCont = document.getElementById(`marker-lbl-${exp.id}`);
-        const pinCont = document.getElementById(`marker-pin-${exp.id}`);
+        const catCont = document.getElementById(`marker-cat-${exp.id}`);
         if (imgCont && exp.id !== selectedId) {
-          imgCont.classList.add('opacity-0', 'scale-0');
-          imgCont.classList.remove('opacity-100', 'scale-110', 'ring-2', 'ring-[#D2A454]/40');
+          imgCont.classList.remove('w-12', 'h-12', 'scale-110', 'ring-2', 'ring-[#D2A454]/40');
         }
         if (lblCont && exp.id !== selectedId) {
           lblCont.classList.add('opacity-0', 'scale-0');
           lblCont.classList.remove('opacity-100', 'scale-100', 'bg-[#13304A]', 'border-[#D2A454]/30');
         }
-        if (pinCont && exp.id !== selectedId) {
-          pinCont.classList.remove('opacity-0', 'scale-0');
+        if (catCont && exp.id !== selectedId) {
+          catCont.classList.add('opacity-0', 'scale-0');
+          catCont.classList.remove('opacity-100', 'scale-100');
         }
       });
 
