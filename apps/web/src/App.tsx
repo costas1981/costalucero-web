@@ -13,7 +13,6 @@ import { sortExperiencesByInterests, recordInteraction } from './utils/recommend
 const SplashScreen = lazy(() => import('./components/SplashScreen'));
 const VerticalFeed = lazy(() => import('./components/VerticalFeed'));
 const BottomDrawer = lazy(() => import('./components/BottomDrawer'));
-const BookingModal = lazy(() => import('./components/BookingModal'));
 const AIChatDrawer = lazy(() => import('./components/AIChatDrawer'));
 const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
 
@@ -177,7 +176,6 @@ export default function App() {
 
   // Dialog overlay triggers
   const [selectedDetailsExp, setSelectedDetailsExp] = useState<Experience | null>(null);
-  const [selectedBookingExp, setSelectedBookingExp] = useState<Experience | null>(null);
   const [isConciergeOpen, setIsConciergeOpen] = useState(false);
 
   const handleOpenConcierge = () => {
@@ -203,7 +201,7 @@ export default function App() {
 
   // Allow locking body scrolling if overlays are active to guarantee flawless applet containment
   useEffect(() => {
-    if (selectedDetailsExp || selectedBookingExp || isConciergeOpen || showSplash) {
+    if (selectedDetailsExp || isConciergeOpen || showSplash) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -211,7 +209,7 @@ export default function App() {
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [selectedDetailsExp, selectedBookingExp, isConciergeOpen, showSplash]);
+  }, [selectedDetailsExp, isConciergeOpen, showSplash]);
 
   const handleOpenDetails = (experience: Experience) => {
     setSelectedDetailsExp(experience);
@@ -223,20 +221,6 @@ export default function App() {
       experience_id: experience.id,
       event_type: 'drawer_open'
     }).then(() => {}, () => {}); // silenciar si tabla no existe aún o falla
-  };
-
-  const handleOpenBookingFromFeed = () => {
-    // Open booking modal for the active sliding experience
-    setSelectedDetailsExp(null); // Close detail tray
-    setSelectedBookingExp(localExperiences[activeIndex]);
-  };
-
-  const handleOpenBookingFromDetailDrawer = () => {
-    if (selectedDetailsExp) {
-      const exp = selectedDetailsExp;
-      setSelectedDetailsExp(null); // Close slider drawer first safely
-      setSelectedBookingExp(exp); // Trigger registration modal
-    }
   };
 
   const handleToggleMapView = () => {
@@ -349,7 +333,7 @@ export default function App() {
                     toggleMapView={handleToggleMapView}
                     isMapView={isMapView}
                     onUpdateExperience={handleUpdateExperience}
-                    onOpenBooking={setSelectedBookingExp}
+                    onOpenBooking={() => {}}
                   />
                 </motion.div>
               ) : (
@@ -379,7 +363,7 @@ export default function App() {
                 <BottomDrawer
                   experience={selectedDetailsExp}
                   onClose={() => setSelectedDetailsExp(null)}
-                  onOpenBooking={handleOpenBookingFromDetailDrawer}
+                  onOpenBooking={() => {}}
                 />
               )}
             </AnimatePresence>
@@ -395,16 +379,7 @@ export default function App() {
               )}
             </AnimatePresence>
 
-            {/* OVERLAY TRAY 3: FORM BOOKING MODAL (Initiate the journey) */}
-            <AnimatePresence>
-              {selectedBookingExp && (
-                <BookingModal
-                  experience={selectedBookingExp}
-                  isOpen={!!selectedBookingExp}
-                  onClose={() => setSelectedBookingExp(null)}
-                />
-              )}
-            </AnimatePresence>
+            {/* OVERLAY TRAY 3: FORM BOOKING MODAL (Initiate the journey) REMOVED */}
 
             {/* OVERLAY TRAY 4: LOCAL ADMIN DASHBOARD OVERLAY REMOVED */}
 

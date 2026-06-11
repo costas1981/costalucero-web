@@ -34,6 +34,16 @@ interface AdminDashboardProps {
 
 type TabId = 'funnel' | 'calendar' | 'crm' | 'reservas' | 'analytics' | 'config' | 'anfitrion';
 
+interface Appointment {
+  id: string;
+  clientName: string;
+  subject: string;
+  time: string;
+  email: string;
+  phone: string;
+  notes: string;
+}
+
 interface GanttCellState {
   id: string;
   status: 'occupied' | 'blocked' | 'free';
@@ -97,6 +107,38 @@ export default function AdminDashboard({
 
   const [activeTab, setActiveTab] = useState<TabId>('funnel');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // Estados del Calendario de Citas de Trabajo (Agenda Personal)
+  const [appointments, setAppointments] = useState<Record<string, Appointment[]>>(() => {
+    try {
+      const saved = localStorage.getItem('costalucero_appointments');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date>(new Date());
+  const [viewCalendarDate, setViewCalendarDate] = useState<Date>(new Date());
+  const [isAddingAppt, setIsAddingAppt] = useState(false);
+  const [apptSuccessMsg, setApptSuccessMsg] = useState(false);
+
+  const [apptFormData, setApptFormData] = useState({
+    clientName: '',
+    subject: '',
+    time: '10:00',
+    email: '',
+    phone: '',
+    notes: ''
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('costalucero_appointments', JSON.stringify(appointments));
+    } catch (e) {
+      console.error("Error saving appointments to localStorage", e);
+    }
+  }, [appointments]);
 
   // GANTT state
   const [ganttGrid, setGanttGrid] = useState<Record<string, GanttCellState>>({});
@@ -1581,177 +1623,416 @@ export default function AdminDashboard({
             )}
 
             {/* ════════════════════════════════════════ TAB 2: MASTER GANTT */}
-            {activeTab === 'calendar' && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-black/25 p-4 rounded-2xl border border-white/5">
-                  <div>
-                    <h2 className="font-serif text-lg font-light text-stone-200">Calendario de Citas — Junio 2026</h2>
-                    <p className="font-sans text-xs text-stone-400 mt-1 leading-relaxed">Click en una fecha libre para registrar una cita de asesoría con un cliente de Costa Lucero.</p>
-                  </div>
-                  <div className="flex gap-3 shrink-0 flex-wrap">
-                    {[['Cita Agendada', '#D2A454'], ['Horario Reservado', '#78716c'], ['Disponible', 'transparent']].map(([l, c]) => (
-                      <div key={l} className="flex items-center gap-1.5 text-[10px] font-mono">
-                        <span className="w-3 h-3 rounded-md border border-white/20" style={{ backgroundColor: c === 'transparent' ? 'transparent' : c }} />
-                        <span className="text-stone-300">{l}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+            {activeTab === 'calendar' && (() => {
+              const year = viewCalendarDate.getFullYear();
+              const month = viewCalendarDate.getMonth();
 
-                <div className="hidden md:block bg-[#020F1A] border border-emerald-950/40 rounded-2xl p-4 overflow-x-auto">
-                  <div className="min-w-[1100px]">
-                    {/* Header row */}
-                    <div className="border-b border-white/5 pb-2 mb-2" style={{ display: 'grid', gridTemplateColumns: '160px repeat(30, minmax(0, 1fr))' }}>
-                      <div className="font-mono text-[8px] tracking-wider text-[#D2A454] uppercase font-bold pl-2">Experiencia / Canal</div>
-                      {Array.from({ length: 30 }).map((_, i) => {
-                        const d = i + 1; const isHoy = d === 3;
-                        return (
-                          <div key={d} className={`text-center py-1 rounded-lg ${isHoy ? 'bg-[#D2A454] text-[#081624] font-extrabold' : 'text-stone-500'}`}>
-                            <span className="font-mono text-[7px] uppercase block">{isHoy ? 'Hoy' : 'Jun'}</span>
-                            <span className="font-serif text-[9px] font-bold block">{d}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+              const firstDayIndex = new Date(year, month, 1).getDay();
+              const totalDays = new Date(year, month + 1, 0).getDate();
+              const prevMonthTotalDays = new Date(year, month, 0).getDate();
 
-                    {/* Rows */}
-                    <div className="space-y-2">
-                      {calendarExperiences.map(exp => (
-                        <div key={exp.id} className="items-center bg-black/15 py-2 rounded-xl border border-white/5" style={{ display: 'grid', gridTemplateColumns: '160px repeat(30, minmax(0, 1fr))' }}>
-                          <div className="pl-3 flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-lg overflow-hidden border border-[#D2A454]/20 shrink-0">
-                              <img src={exp.imageUrls[0]} alt={exp.title} className="w-full h-full object-cover" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="font-serif text-[9px] font-bold text-white leading-tight truncate">{exp.title}</div>
-                              <div className="font-mono text-[6px] text-[#D2A454] uppercase">{exp.genre}</div>
-                            </div>
-                          </div>
-                          {Array.from({ length: 30 }).map((_, i) => {
-                            const day = i + 1; const key = `${exp.id}-${day}`;
-                            const cell = ganttGrid[key] || { id: key, status: 'free' };
-                            const isHoy = day === 3;
-                            return (
-                              <div key={day} className="px-0.5 h-9 flex items-center justify-center">
-                                {cell.status === 'occupied' && (
-                                  <div onClick={() => handleCellClick(exp.id, day)} className="w-full h-7 rounded bg-[#D2A454] text-[#081624] flex flex-col items-center justify-center cursor-pointer hover:brightness-110 transition-all relative group/cell overflow-hidden">
-                                    <span className="font-serif text-[6px] font-bold truncate max-w-full px-0.5">{cell.guestName?.split(' ')[0]}</span>
-                                    <span className="font-mono text-[5px] opacity-70 uppercase">OK</span>
-                                    <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-[#13304A]/95 border border-[#D2A454] rounded-xl px-3 py-2 text-center shadow-2xl z-50 pointer-events-none opacity-0 group-hover/cell:opacity-100 transition-opacity w-44 whitespace-nowrap">
-                                      <div className="font-serif text-[10px] text-[#D2A454] font-bold">{cell.guestName}</div>
-                                      <div className="font-mono text-[7px] text-stone-400 mt-0.5">{cell.nights} noches · {cell.totalPrice}</div>
-                                    </div>
-                                  </div>
-                                )}
-                                {cell.status === 'blocked' && (
-                                  <div onClick={() => handleCellClick(exp.id, day)} className={`w-full h-7 rounded flex items-center justify-center cursor-pointer transition-all ${cell.origin === 'Manual' ? 'bg-amber-700/30 border border-amber-600/50 hover:bg-amber-700/40' : 'bg-stone-800/60 border border-stone-700'}`}>
-                                    <span className="font-mono text-[5.5px] text-stone-400 uppercase">{cell.origin === 'Manual' ? 'Bloq' : 'iCal'}</span>
-                                  </div>
-                                )}
-                                {cell.status === 'free' && (
-                                  <button onClick={() => handleCellClick(exp.id, day)} className={`w-full h-7 rounded border border-dashed transition-all cursor-pointer ${isHoy ? 'border-emerald-500/25 bg-emerald-900/10 hover:bg-emerald-900/20' : 'border-white/5 hover:bg-white/5 hover:border-white/20'}`} />
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+              const dayCells = [];
+              for (let i = firstDayIndex - 1; i >= 0; i--) {
+                const dayNum = prevMonthTotalDays - i;
+                dayCells.push({
+                  day: dayNum,
+                  isCurrentMonth: false,
+                  date: new Date(year, month - 1, dayNum)
+                });
+              }
+              for (let i = 1; i <= totalDays; i++) {
+                dayCells.push({
+                  day: i,
+                  isCurrentMonth: true,
+                  date: new Date(year, month, i)
+                });
+              }
+              const remainingCells = 42 - dayCells.length;
+              for (let i = 1; i <= remainingCells; i++) {
+                dayCells.push({
+                  day: i,
+                  isCurrentMonth: false,
+                  date: new Date(year, month + 1, i)
+                });
+              }
 
-                {/* Vista de Calendario Mensual Móvil */}
-                <div className="block md:hidden bg-[#020F1A] border border-[#D2A454]/10 rounded-2xl p-4 space-y-4">
-                  {/* Selector de Experiencia / Canal */}
-                  <div className="space-y-1">
-                    <label className="block font-mono text-[8px] text-[#D2A454] tracking-widest uppercase font-bold">Seleccionar Experiencia / Canal</label>
-                    <select
-                      value={selectedExpForCalendar}
-                      onChange={e => setSelectedExpForCalendar(e.target.value)}
-                      className="w-full bg-[#0a1e30] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#D2A454] cursor-pointer"
+              const formatDateKey = (date: Date) => {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+              };
+
+              const selectedDateKey = formatDateKey(selectedCalendarDate);
+              const selectedDateAppointments = appointments[selectedDateKey] || [];
+
+              const handlePrevMonth = () => {
+                setViewCalendarDate(new Date(year, month - 1, 1));
+              };
+
+              const handleNextMonth = () => {
+                setViewCalendarDate(new Date(year, month + 1, 1));
+              };
+
+              const handleDaySelect = (date: Date) => {
+                setSelectedCalendarDate(date);
+                setIsAddingAppt(false);
+              };
+
+              const handleAddAppointmentSubmit = (e: React.FormEvent) => {
+                e.preventDefault();
+                if (!apptFormData.clientName.trim() || !apptFormData.subject.trim()) return;
+
+                const newAppt: Appointment = {
+                  id: 'appt-' + Date.now(),
+                  clientName: apptFormData.clientName.trim(),
+                  subject: apptFormData.subject.trim(),
+                  time: apptFormData.time,
+                  email: apptFormData.email.trim(),
+                  phone: apptFormData.phone.trim(),
+                  notes: apptFormData.notes.trim()
+                };
+
+                setAppointments(prev => {
+                  const dayList = prev[selectedDateKey] || [];
+                  const updatedList = [...dayList, newAppt].sort((a, b) => a.time.localeCompare(b.time));
+                  return { ...prev, [selectedDateKey]: updatedList };
+                });
+
+                setApptFormData({
+                  clientName: '',
+                  subject: '',
+                  time: '10:00',
+                  email: '',
+                  phone: '',
+                  notes: ''
+                });
+
+                setIsAddingAppt(false);
+                setApptSuccessMsg(true);
+                setTimeout(() => setApptSuccessMsg(false), 2500);
+              };
+
+              const handleDeleteAppointment = (apptId: string) => {
+                setAppointments(prev => {
+                  const dayList = prev[selectedDateKey] || [];
+                  const updatedList = dayList.filter(a => a.id !== apptId);
+                  const newAppts = { ...prev };
+                  if (updatedList.length === 0) {
+                    delete newAppts[selectedDateKey];
+                  } else {
+                    newAppts[selectedDateKey] = updatedList;
+                  }
+                  return newAppts;
+                });
+              };
+
+              const isToday = (date: Date) => {
+                const today = new Date();
+                return date.getDate() === today.getDate() &&
+                  date.getMonth() === today.getMonth() &&
+                  date.getFullYear() === today.getFullYear();
+              };
+
+              const isSelected = (date: Date) => {
+                return date.getDate() === selectedCalendarDate.getDate() &&
+                  date.getMonth() === selectedCalendarDate.getMonth() &&
+                  date.getFullYear() === selectedCalendarDate.getFullYear();
+              };
+
+              const hasAppointments = (date: Date) => {
+                const key = formatDateKey(date);
+                return appointments[key] && appointments[key].length > 0;
+              };
+
+              const MONTH_NAMES = [
+                'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+              ];
+              const WEEK_DAYS = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'];
+
+              return (
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 text-left">
+                  {apptSuccessMsg && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3 rounded-xl text-xs flex items-center gap-2 mb-3 shrink-0"
                     >
-                      {calendarExperiences.map(exp => (
-                        <option key={exp.id} value={exp.id} className="bg-[#13304A]">
-                          {exp.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      <Check className="w-4 h-4 shrink-0" />
+                      <span>¡Cita de trabajo agendada con éxito!</span>
+                    </motion.div>
+                  )}
 
-                  {/* Calendario Grid */}
-                  <div className="space-y-2">
-                    {/* Cabecera días de la semana */}
-                    <div className="grid grid-cols-7 gap-1 text-center border-b border-white/5 pb-2">
-                      {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => (
-                        <span key={d} className="font-mono text-[8px] text-stone-500 uppercase">{d}</span>
-                      ))}
-                    </div>
+                  {!isAddingAppt ? (
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                      {/* CALENDARIO */}
+                      <div className="md:col-span-7 space-y-4">
+                        <div className="flex items-center justify-between px-1">
+                          <div>
+                            <h2 className="font-serif text-lg font-light text-stone-200">Agenda Personal de Clientes</h2>
+                            <p className="font-sans text-xs text-stone-400 mt-1 leading-relaxed">Selecciona un día para revisar o agendar reuniones y llamadas de negocio.</p>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button 
+                              onClick={handlePrevMonth}
+                              className="p-1.5 rounded-lg border border-white/5 bg-[#081624]/40 text-[#D2A454] hover:bg-[#D2A454]/10 transition-colors cursor-pointer"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <span className="font-serif text-sm text-[#F0F4F2] px-2 min-w-[100px] text-center">
+                              {MONTH_NAMES[month]} <span className="font-mono text-xs text-[#D2A454]">{year}</span>
+                            </span>
+                            <button 
+                              onClick={handleNextMonth}
+                              className="p-1.5 rounded-lg border border-white/5 bg-[#081624]/40 text-[#D2A454] hover:bg-[#D2A454]/10 transition-colors cursor-pointer"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
 
-                    {/* Grid de días (Junio 2026 empieza en Lunes) */}
-                    <div className="grid grid-cols-7 gap-1">
-                      {Array.from({ length: 30 }).map((_, i) => {
-                        const day = i + 1;
-                        const isHoy = day === 3;
-                        const key = `${selectedExpForCalendar}-${day}`;
-                        const cell = ganttGrid[key] || { id: key, status: 'free' };
-                        
-                        let cellStyle = 'border-white/5 hover:bg-white/5';
-                        if (cell.status === 'occupied') {
-                          cellStyle = 'bg-[#D2A454] text-[#081624] font-bold border-[#D2A454]';
-                        } else if (cell.status === 'blocked') {
-                          cellStyle = cell.origin === 'Manual' 
-                            ? 'bg-amber-700/30 border border-amber-600/50 text-amber-400' 
-                            : 'bg-stone-800/60 border border-stone-700 text-stone-400';
-                        } else if (isHoy) {
-                          cellStyle = 'border-emerald-500/30 bg-emerald-900/10 text-emerald-400';
-                        }
-
-                        return (
-                          <button
-                            key={day}
-                            type="button"
-                            onClick={() => handleCellClick(selectedExpForCalendar, day)}
-                            className={`aspect-square rounded-xl border flex flex-col items-center justify-between p-1.5 transition-all text-left ${cellStyle}`}
-                          >
-                            <span className={`text-[9px] font-mono ${cell.status === 'occupied' ? 'text-[#081624]' : 'text-stone-300'}`}>{day}</span>
-                            {cell.status === 'occupied' && (
-                              <span className="text-[5.5px] uppercase font-mono tracking-tighter truncate max-w-full text-[#081624]">
-                                {cell.guestName?.split(' ')[0]}
+                        {/* Cuadrícula */}
+                        <div className="bg-[#081624]/40 border border-white/5 p-4 rounded-2xl">
+                          <div className="grid grid-cols-7 gap-1 text-center mb-2">
+                            {WEEK_DAYS.map((wd, idx) => (
+                              <span key={wd} className={`font-mono text-[9px] uppercase tracking-wider font-semibold ${idx === 0 || idx === 6 ? 'text-[#D2A454]/60' : 'text-stone-400'}`}>
+                                {wd}
                               </span>
-                            )}
-                            {cell.status === 'blocked' && (
-                              <span className="text-[5.5px] uppercase font-mono tracking-tighter truncate max-w-full opacity-70">
-                                {cell.origin === 'Manual' ? 'Bloq' : 'iCal'}
-                              </span>
-                            )}
-                            {cell.status === 'free' && (
-                              <span className="text-[5.5px] font-mono text-stone-600 tracking-tighter uppercase">
-                                Libre
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
+                            ))}
+                          </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {[
-                    { icon: AlertCircle, color: 'text-[#D2A454]', title: 'Calendario de Reuniones', text: 'Programa asesorías y citas de planificación con tus clientes de Costa Lucero.' },
-                    { icon: CheckCircle, color: 'text-emerald-400', title: 'Sincronización Directa', text: 'Los horarios agendados se registran de forma centralizada para evitar solapamientos.' }
-                  ].map(({ icon: Icon, color, title, text }) => (
-                    <div key={title} className="bg-black/25 border border-white/5 p-4 rounded-xl flex items-start gap-3">
-                      <Icon className={`w-5 h-5 ${color} shrink-0 mt-0.5`} />
-                      <div>
-                        <h4 className={`font-serif text-xs ${color} font-bold uppercase tracking-wider`}>{title}</h4>
-                        <p className="font-sans text-[11px] text-stone-400 leading-relaxed mt-1">{text}</p>
+                          <div className="grid grid-cols-7 gap-1.5">
+                            {dayCells.map((cell, idx) => {
+                              const cellSelected = isSelected(cell.date);
+                              const cellToday = isToday(cell.date);
+                              const cellHasAppts = hasAppointments(cell.date);
+
+                              return (
+                                <button
+                                  key={idx}
+                                  onClick={() => handleDaySelect(cell.date)}
+                                  className={`relative aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-sans transition-all duration-200 cursor-pointer ${
+                                    !cell.isCurrentMonth 
+                                      ? 'text-stone-600 hover:text-stone-400 hover:bg-white/5' 
+                                      : cellSelected
+                                        ? 'bg-[#D2A454] text-[#081624] font-bold shadow-[0_0_12px_rgba(210,164,84,0.3)] hover:bg-[#D2A454]'
+                                        : cellToday
+                                          ? 'border border-[#D2A454]/55 text-white bg-[#D2A454]/5 hover:bg-[#D2A454]/10'
+                                          : 'text-stone-300 hover:bg-white/5 hover:text-white'
+                                  }`}
+                                >
+                                  <span>{cell.day}</span>
+                                  {cellHasAppts && (
+                                    <span className={`absolute bottom-1.5 w-1 h-1 rounded-full ${
+                                      cellSelected ? 'bg-[#081624]' : 'bg-[#D2A454]'
+                                    }`} />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* DETALLE CITAS */}
+                      <div className="md:col-span-5 flex flex-col justify-between space-y-4">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-1.5 border-b border-white/5 pb-2">
+                            <BookOpen className="w-4 h-4 text-[#D2A454]" />
+                            <h4 className="font-serif text-xs uppercase tracking-wider text-[#D2A454]">
+                              Citas del {selectedCalendarDate.getDate()} de {MONTH_NAMES[selectedCalendarDate.getMonth()]}
+                            </h4>
+                          </div>
+
+                          <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                            {selectedDateAppointments.length > 0 ? (
+                              selectedDateAppointments.map(appt => (
+                                <div 
+                                  key={appt.id}
+                                  className="p-3.5 rounded-2xl bg-[#081624]/60 border border-white/5 hover:border-[#D2A454]/30 transition-all group flex flex-col justify-between relative"
+                                >
+                                  <button
+                                    onClick={() => handleDeleteAppointment(appt.id)}
+                                    className="absolute top-3 right-3 text-stone-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-1 cursor-pointer"
+                                    title="Eliminar cita"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-mono text-[9px] font-bold text-[#D2A454] bg-[#D2A454]/15 px-2 py-0.5 rounded border border-[#D2A454]/20">
+                                        {appt.time} hs
+                                      </span>
+                                      <h5 className="font-sans text-xs font-semibold text-white tracking-wide pr-6">
+                                        {appt.clientName}
+                                      </h5>
+                                    </div>
+                                    <p className="font-sans text-[11px] text-[#D2A454]/80 font-medium leading-normal">
+                                      {appt.subject}
+                                    </p>
+                                    {appt.notes && (
+                                      <p className="font-sans text-[10px] text-stone-400 font-light leading-relaxed mt-1 italic">
+                                        "{appt.notes}"
+                                      </p>
+                                    )}
+                                  </div>
+                                  
+                                  {(appt.email || appt.phone) && (
+                                    <div className="pt-2 border-t border-white/5 mt-2 flex flex-wrap gap-2 text-[9px] text-stone-400 font-mono">
+                                      {appt.phone && <span className="flex items-center gap-1"><Phone className="w-2.5 h-2.5" /> {appt.phone}</span>}
+                                      {appt.email && <span className="flex items-center gap-1"><Mail className="w-2.5 h-2.5" /> {appt.email}</span>}
+                                    </div>
+                                  )}
+                                </div>
+                              ))
+                            ) : (
+                              <div className="py-10 text-center flex flex-col items-center justify-center space-y-2 border border-dashed border-white/5 rounded-2xl bg-[#081624]/20">
+                                <AlertCircle className="w-6 h-6 text-stone-600" />
+                                <p className="font-sans text-[11px] text-stone-400 font-light">
+                                  No hay citas de trabajo para este día.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => setIsAddingAppt(true)}
+                          className="w-full py-3.5 rounded-2xl bg-[#D2A454] text-[#081624] font-sans font-semibold tracking-wider text-xs hover:shadow-[0_0_15px_rgba(210,164,84,0.3)] transition-all duration-300 cursor-pointer flex items-center justify-center gap-2 shrink-0"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Agendar Cita de Trabajo
+                        </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
+                  ) : (
+                    // FORMULARIO AGREGAR CITA
+                    <form 
+                      onSubmit={handleAddAppointmentSubmit}
+                      className="space-y-4 pt-1 max-w-xl bg-black/15 p-6 border border-white/5 rounded-2xl"
+                    >
+                      <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                        <h4 className="font-serif text-sm text-[#D2A454] font-light">
+                          Agendar Cita para el {selectedCalendarDate.getDate()} de {MONTH_NAMES[selectedCalendarDate.getMonth()]}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingAppt(false)}
+                          className="font-mono text-[9px] uppercase tracking-wider text-stone-400 hover:text-white cursor-pointer"
+                        >
+                          Volver al Calendario
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="font-mono text-[9px] tracking-widest text-stone-400 uppercase mb-1.5 block">Nombre del Cliente / Contacto</label>
+                          <div className="relative">
+                            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D2A454]/60" />
+                            <input
+                              type="text"
+                              required
+                              placeholder="Ej. Juan Pérez"
+                              value={apptFormData.clientName}
+                              onChange={(e) => setApptFormData({ ...apptFormData, clientName: e.target.value })}
+                              className="w-full bg-[#081624]/55 border border-[#F0F4F2]/10 rounded-2xl py-3 pl-12 pr-4 font-sans text-xs focus:border-[#D2A454]/80 focus:outline-none transition-colors text-white"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="font-mono text-[9px] tracking-widest text-stone-400 uppercase mb-1.5 block">Asunto de la Cita</label>
+                          <div className="relative">
+                            <Compass className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D2A454]/60" />
+                            <input
+                              type="text"
+                              required
+                              placeholder="Ej. Revisión de Contrato, Asesoría"
+                              value={apptFormData.subject}
+                              onChange={(e) => setApptFormData({ ...apptFormData, subject: e.target.value })}
+                              className="w-full bg-[#081624]/55 border border-[#F0F4F2]/10 rounded-2xl py-3 pl-12 pr-4 font-sans text-xs focus:border-[#D2A454]/80 focus:outline-none transition-colors text-white"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="font-mono text-[9px] tracking-widest text-stone-400 uppercase mb-1.5 block">Hora de la Cita</label>
+                          <div className="relative">
+                            <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D2A454]/60 pointer-events-none" />
+                            <input
+                              type="time"
+                              required
+                              value={apptFormData.time}
+                              onChange={(e) => setApptFormData({ ...apptFormData, time: e.target.value })}
+                              className="w-full bg-[#081624]/55 border border-[#F0F4F2]/10 rounded-2xl py-3 pl-12 pr-4 font-sans text-xs focus:border-[#D2A454]/80 focus:outline-none transition-colors text-white"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="font-mono text-[9px] tracking-widest text-stone-400 uppercase mb-1.5 block">Correo Electrónico</label>
+                          <div className="relative">
+                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D2A454]/60" />
+                            <input
+                              type="email"
+                              placeholder="cliente@ejemplo.com"
+                              value={apptFormData.email}
+                              onChange={(e) => setApptFormData({ ...apptFormData, email: e.target.value })}
+                              className="w-full bg-[#081624]/55 border border-[#F0F4F2]/10 rounded-2xl py-3 pl-12 pr-4 font-sans text-xs focus:border-[#D2A454]/80 focus:outline-none transition-colors text-white"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="font-mono text-[9px] tracking-widest text-stone-400 uppercase mb-1.5 block">Teléfono de Contacto</label>
+                          <div className="relative">
+                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D2A454]/60" />
+                            <input
+                              type="tel"
+                              placeholder="+54 9 11..."
+                              value={apptFormData.phone}
+                              onChange={(e) => setApptFormData({ ...apptFormData, phone: e.target.value })}
+                              className="w-full bg-[#081624]/55 border border-[#F0F4F2]/10 rounded-2xl py-3 pl-12 pr-4 font-sans text-xs focus:border-[#D2A454]/80 focus:outline-none transition-colors text-white"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="font-mono text-[9px] tracking-widest text-stone-400 uppercase mb-1.5 block">Notas o Temario de Trabajo</label>
+                        <textarea
+                          placeholder="Detalles sobre la reunión, requisitos previos o puntos a tratar..."
+                          rows={3}
+                          value={apptFormData.notes}
+                          onChange={(e) => setApptFormData({ ...apptFormData, notes: e.target.value })}
+                          className="w-full bg-[#081624]/55 border border-[#F0F4F2]/10 rounded-2xl p-4 font-sans text-xs focus:border-[#D2A454]/80 focus:outline-none transition-colors resize-none text-white"
+                        />
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingAppt(false)}
+                          className="flex-1 py-3.5 rounded-2xl border border-white/10 text-stone-300 font-sans tracking-wider text-xs hover:bg-white/5 transition-all cursor-pointer"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          className="flex-1 py-3.5 rounded-2xl bg-[#D2A454] text-[#081624] font-sans font-semibold tracking-wider text-xs hover:shadow-[0_0_15px_rgba(210,164,84,0.3)] transition-all duration-300 cursor-pointer"
+                        >
+                          Guardar Cita de Trabajo
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </motion.div>
+              );
+            })()}
 
             {/* ════════════════════════════════════════ TAB 3: CRM KANBAN */}
             {activeTab === 'crm' && (

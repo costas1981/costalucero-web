@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Experience } from 'shared';
 import { 
   MapPin, Compass, Heart, MessageCircle, Sparkles, 
-  Volume2, VolumeX, Navigation, Share2, Eye, Star, Calendar
+  Volume2, VolumeX, Navigation, Share2, Eye, Star
 } from 'lucide-react';
 import Hls from 'hls.js';
 
@@ -184,7 +184,6 @@ interface FeedItemProps {
   initialIsLiked: boolean;
   initialLikesCount: number;
   onLikeToggle: (id: string, isLiked: boolean, newCount: number) => void;
-  onOpenBooking: (experience: Experience) => void;
 }
 
 export const FeedItem = React.memo(function FeedItem({
@@ -205,8 +204,7 @@ export const FeedItem = React.memo(function FeedItem({
   onOpenShare,
   initialIsLiked,
   initialLikesCount,
-  onLikeToggle,
-  onOpenBooking
+  onLikeToggle
 }: FeedItemProps) {
   // Estados Locales del Slide
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -525,17 +523,6 @@ export const FeedItem = React.memo(function FeedItem({
             whileTap={{ scale: 0.92 }}
           >
             <Sparkles className="w-6 h-6 group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
-          </motion.button>
-
-          {/* 4.1. CALENDARIO DE CITAS DE TRABAJO */}
-          <motion.button
-            onClick={() => onOpenBooking(exp)}
-            className="text-white/35 hover:text-white transition-colors duration-200 cursor-pointer group"
-            whileHover={{ scale: 1.18 }}
-            whileTap={{ scale: 0.92 }}
-            title="Calendario y Citas de Trabajo"
-          >
-            <Calendar className="w-5.5 h-5.5 group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
           </motion.button>
 
           {/* 4.5. SONIDO (MUTE/UNMUTE) */}
