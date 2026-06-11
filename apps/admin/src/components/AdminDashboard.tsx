@@ -3018,34 +3018,74 @@ export default function AdminDashboard({
                           const dest = editDestacados[idx] || { icon: 'Home', label: '', desc: '' };
                           return (
                             <div key={idx} className="space-y-2.5 text-left">
-                              <span className="font-mono text-[8px] text-stone-500 font-bold uppercase block">Destacado {idx + 1}</span>
-                              
                               <div>
-                                <label className="block font-mono text-[7px] text-stone-400 uppercase tracking-wider mb-1 font-bold">Icono</label>
+                                <label className="block font-mono text-[7px] text-stone-400 uppercase tracking-wider mb-1 font-bold">Seleccionar Plantilla / Icono</label>
                                 <select
-                                  value={dest.icon}
+                                  value={dest.label || ""}
                                   onChange={(e) => {
+                                    const selectedVal = e.target.value;
                                     const next = [...editDestacados];
-                                    next[idx] = { ...dest, icon: e.target.value };
+                                    
+                                    const opts = [
+                                      { icon: 'Utensils', label: 'Cocina', desc: 'Cocina equipada para preparar alimentos' },
+                                      { icon: 'Snowflake', label: 'Refrigerador', desc: 'Refrigerador para conservar alimentos y bebidas' },
+                                      { icon: 'Snowflake', label: 'Clima', desc: 'Aire acondicionado / calefacción' },
+                                      { icon: 'Navigation', label: 'Estacionamiento', desc: 'Cajón de estacionamiento exclusivo y seguro' },
+                                      { icon: 'Bed', label: 'Hamacas', desc: 'Hamacas para descansar al aire libre' },
+                                      { icon: 'Home', label: 'Terraza', desc: 'Terraza privada con vista exterior' },
+                                      { icon: 'Trees', label: 'Área de camping', desc: 'Zona segura y nivelada para acampar' },
+                                      { icon: 'Compass', label: 'Área de pesca', desc: 'Acceso a muelle o zona de pesca' },
+                                      { icon: 'Droplets', label: 'Alberca', desc: 'Alberca climatizada para uso de los huéspedes' },
+                                      { icon: 'Droplets', label: 'Alberca natural', desc: 'Cuerpo de agua natural apto para nadar' },
+                                      { icon: 'Sun', label: 'Playa', desc: 'Acceso directo o cercanía inmediata a la playa' },
+                                      { icon: 'Wind', label: 'Ventilador', desc: 'Ventilador de techo o pedestal' },
+                                      { icon: 'Flame', label: 'Fogata', desc: 'Área designada para fogatas nocturnas' },
+                                      { icon: 'Flame', label: 'Asadores', desc: 'Asador o parrilla para barbacoas al aire libre' },
+                                      { icon: 'Coffee', label: 'Restaurante', desc: 'Servicio de restaurante o cafetería en el lugar' },
+                                      { icon: 'Compass', label: 'Actividades', desc: 'Actividades recreativas y de aventura programadas' },
+                                      { icon: 'Sparkles', label: 'Cenas románticas', desc: 'Servicio exclusivo de cena romántica bajo reserva' },
+                                      { icon: 'Users', label: 'Salón de eventos', desc: 'Espacio adaptado para reuniones y eventos' },
+                                      { icon: 'Camera', label: 'Vista panorámica', desc: 'Vistas panorámicas excepcionales del entorno natural' },
+                                      { icon: 'Droplets', label: 'Agua caliente', desc: 'Servicio de agua caliente continuo en duchas' },
+                                      { icon: 'Bath', label: 'Jacuzzi', desc: 'Tina de hidromasaje / Jacuzzi privado o compartido' }
+                                    ];
+
+                                    const found = opts.find(o => o.label === selectedVal);
+                                    if (found) {
+                                      next[idx] = { 
+                                        icon: found.icon, 
+                                        label: found.label, 
+                                        desc: found.desc 
+                                      };
+                                    } else {
+                                      next[idx] = { ...dest, label: selectedVal };
+                                    }
                                     setEditDestacados(next);
                                   }}
                                   className="w-full bg-[#050c14] border border-[#112435] focus:border-[#D2A454]/50 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
                                 >
-                                  <option value="Home">🏠 Casa / Espacio</option>
-                                  <option value="Bath">🛁 Tina / Baño</option>
-                                  <option value="Camera">📷 Vista / Mirador</option>
-                                  <option value="Leaf">🍃 Huerta / Naturaleza</option>
-                                  <option value="Flame">🔥 Fuego / Brasa</option>
-                                  <option value="Droplets">💧 Agua / Río</option>
-                                  <option value="Sparkles">✨ Pieza de Autor / Especial</option>
-                                  <option value="Compass">🧭 Brújula / Dirección</option>
-                                  <option value="Navigation">🧭 Navegación / Ruta</option>
-                                  <option value="ShoppingBag">🛍️ Tiendas / Souvenirs</option>
-                                  <option value="Wifi">📶 Wifi Satelital</option>
-                                  <option value="Coffee">☕ Café / Desayuno</option>
-                                  <option value="Bed">🛏️ Cama / Confort</option>
-                                  <option value="Users">👥 Huéspedes</option>
-                                  <option value="Calendar">📅 Agenda</option>
+                                  <option value="">-- Selecciona una Amenidad Destacada --</option>
+                                  <option value="Cocina">🍳 Cocina</option>
+                                  <option value="Refrigerador">🧊 Refrigerador</option>
+                                  <option value="Clima">❄️ Clima / Aire Acondicionado</option>
+                                  <option value="Estacionamiento">🚗 Estacionamiento</option>
+                                  <option value="Hamacas">🕸️ Hamacas</option>
+                                  <option value="Terraza">🪵 Terraza</option>
+                                  <option value="Área de camping">⛺ Área de camping</option>
+                                  <option value="Área de pesca">🎣 Área de pesca</option>
+                                  <option value="Alberca">🏊 Alberca</option>
+                                  <option value="Alberca natural">🏞️ Alberca natural</option>
+                                  <option value="Playa">🏖️ Playa</option>
+                                  <option value="Ventilador">🌀 Ventilador</option>
+                                  <option value="Fogata">🔥 Fogata</option>
+                                  <option value="Asadores">🥩 Asadores</option>
+                                  <option value="Restaurante">🍽️ Restaurante</option>
+                                  <option value="Actividades">🚴 Actividades</option>
+                                  <option value="Cenas románticas">🕯️ Cenas románticas</option>
+                                  <option value="Salón de eventos">🏛️ Salón de eventos</option>
+                                  <option value="Vista panorámica">🌅 Vista panorámica</option>
+                                  <option value="Agua caliente">♨️ Agua caliente</option>
+                                  <option value="Jacuzzi">🛁 Jacuzzi</option>
                                 </select>
                               </div>
 
