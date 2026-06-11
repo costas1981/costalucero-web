@@ -360,8 +360,8 @@ async function startServer() {
     app.use(express.static(distPath, { index: false }));
   }
 
-  // Intercept the root and custom /costalucero/:slug routes for server-side SEO HTML injection
-  app.get(['/', '/costalucero/:slug'], async (req, res, next) => {
+  // Intercept the root, custom /:slug, and legacy /costalucero/:slug routes for server-side SEO HTML injection
+  app.get(['/', '/:slug', '/costalucero/:slug'], async (req, res, next) => {
     let slug = req.params.slug;
     const normalizedSlug = slug ? decodeURIComponent(slug).toLowerCase() : '';
     

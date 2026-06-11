@@ -94,7 +94,8 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
-      const match = path.match(/^\/costalucero\/(.+)$/);
+      // Support both legacy /costalucero/slug and clean /slug paths
+      const match = path.match(/^\/costalucero\/(.+)$/) || path.match(/^\/(.+)$/);
       if (match) {
         const slug = decodeURIComponent(match[1]).toLowerCase();
         const index = localExperiences.findIndex(e => generateSlug(e.title) === slug || e.id === slug);
@@ -114,9 +115,9 @@ export default function App() {
     const activeExp = localExperiences[activeIndex];
     if (!activeExp) return;
 
-    // Update URL path to match the active experience
+    // Update URL path to match the active experience without the /costalucero prefix
     const slug = generateSlug(activeExp.title);
-    const targetPath = `/costalucero/${slug}`;
+    const targetPath = `/${slug}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }

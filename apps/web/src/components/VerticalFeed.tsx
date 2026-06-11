@@ -789,7 +789,7 @@ export default function VerticalFeed({
       <AnimatePresence>
           {shareExp && (() => {
             const slug = getExperienceSlug(shareExp.id);
-            const url = `${window.location.origin}/costalucero/${slug}`;
+            const url = `${window.location.origin}/${slug}`;
             const shareText = `Costa Lucero | Sintoniza con la experiencia: "${shareExp.title}" - ${shareExp.paraGancho}`;
             
             return (
