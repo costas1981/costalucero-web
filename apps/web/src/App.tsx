@@ -14,7 +14,7 @@ const SplashScreen = lazy(() => import('./components/SplashScreen'));
 const VerticalFeed = lazy(() => import('./components/VerticalFeed'));
 const BottomDrawer = lazy(() => import('./components/BottomDrawer'));
 const AIChatDrawer = lazy(() => import('./components/AIChatDrawer'));
-const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
+import InteractiveMap from './components/InteractiveMap';
 
 const generateSlug = (title: string): string => {
   return title
@@ -89,13 +89,7 @@ export default function App() {
     loadExperiences();
   }, []);
 
-  // Precargar componentes pesados en segundo plano (idle preloading)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      import('./components/InteractiveMap').catch(() => {});
-    }, 2500);
-    return () => clearTimeout(timer);
-  }, []);
+  // Precarga de mapa eliminada debido a importación estática
 
   // Client-Side Routing and SEO Synchronization
   useEffect(() => {
