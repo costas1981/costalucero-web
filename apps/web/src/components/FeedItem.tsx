@@ -210,6 +210,7 @@ export const FeedItem = React.memo(function FeedItem({
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [likesCount, setLikesCount] = useState(initialLikesCount);
   const [bgImageIndex, setBgImageIndex] = useState(0);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
   const horizontalScrollRef = useRef<HTMLDivElement>(null);
   const isHorizontalProgrammaticScrollRef = useRef(false);
@@ -354,7 +355,10 @@ export const FeedItem = React.memo(function FeedItem({
                     key={`${exp.id}-${imgIdx}`}
                     src={url}
                     alt={`${exp.title} - ${imgIdx}`}
-                    className="w-full h-full object-cover shrink-0 snap-start select-none brightness-[0.95] contrast-[1.05] saturate-[1.18]"
+                    onLoad={() => setLoadedImages(prev => ({ ...prev, [`${exp.id}-${imgIdx}`]: true }))}
+                    className={`w-full h-full object-cover shrink-0 snap-start select-none brightness-[0.95] contrast-[1.05] saturate-[1.18] transition-opacity duration-700 ${
+                      loadedImages[`${exp.id}-${imgIdx}`] ? 'opacity-100' : 'opacity-0'
+                    }`}
                     style={{
                       imageRendering: '-webkit-optimize-contrast',
                     }}
@@ -363,6 +367,14 @@ export const FeedItem = React.memo(function FeedItem({
                     {...(isCurrentlyActive && imgIdx === bgImageIndex ? { fetchPriority: "high" } : {})}
                   />
                 ))}
+              </div>
+            )}
+
+            {/* Shimmer loading loader for beautiful transition visual feedback */}
+            {!(loadedImages[`${exp.id}-0`]) && (
+              <div className="absolute inset-0 shimmer flex flex-col items-center justify-center text-[#D2A454]/60 z-0">
+                <Compass className="w-8 h-8 animate-spin-slow mb-3" />
+                <span className="font-mono text-[8px] tracking-widest uppercase">Revelando fotografía...</span>
               </div>
             )}
 
