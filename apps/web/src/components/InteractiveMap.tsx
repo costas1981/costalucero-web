@@ -191,7 +191,7 @@ export default function InteractiveMap({
           <div class="relative flex flex-col items-center justify-center pointer-events-auto" style="width: 80px; height: 80px; overflow: visible !important;">
             
             <!-- Dynamic circular image thumb (Always visible, smaller by default, expands on selection) -->
-            <div id="marker-img-${exp.id}" class="relative w-8 h-8 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-300 flex items-center justify-center cursor-pointer transform origin-center z-20 ${isInitiallySelected ? 'w-12 h-12 scale-125 ring-4 ring-[#D2A454]/75 z-[999]' : 'scale-100'}">
+            <div id="marker-img-${exp.id}" class="relative w-8 h-8 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-300 flex items-center justify-center cursor-pointer transform origin-center z-20 ${isInitiallySelected ? 'w-12 h-12 scale-125 ring-4 ring-[#D2A454]/75 z-[999] opacity-100' : 'scale-100 opacity-80'}">
               <img src="${markerImgUrl}" alt="${exp.title}" class="w-full h-full rounded-full object-cover select-none pointer-events-none" referrerpolicy="no-referrer" loading="eager" decoding="async" />
               <!-- Mini category button marker positioned at bottom-right - visible only when active -->
               <div id="marker-cat-${exp.id}" class="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full ${pinColor} border border-[#13304A] text-white flex items-center justify-center shadow-md pointer-events-none transition-all duration-300 ${isInitiallySelected ? 'opacity-100 scale-100' : 'opacity-0 scale-0'}">
@@ -302,11 +302,11 @@ export default function InteractiveMap({
 
         if (imgCont) {
           if (mapItem.id === selectedId) {
-            imgCont.classList.remove('opacity-0', 'scale-0');
+            imgCont.classList.remove('opacity-80', 'scale-100');
             imgCont.classList.add('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]', 'opacity-100');
           } else {
             imgCont.classList.remove('scale-125', 'ring-4', 'ring-[#D2A454]/75', 'z-[999]', 'opacity-100');
-            imgCont.classList.add('opacity-0', 'scale-0');
+            imgCont.classList.add('opacity-80', 'scale-100');
           }
         }
 
