@@ -100,7 +100,7 @@ export default function InteractiveMap({
       const coords = getExperienceCoords(experiences[activeIndex], experiences);
       if (mapRef.current && coords) {
         const currentZoom = mapRef.current.getZoom();
-        mapRef.current.setView(coords, currentZoom < 12 ? 12 : currentZoom, { animate: true, duration: 1.2 });
+        mapRef.current.setView(coords, currentZoom < 9 ? 9 : currentZoom, { animate: true, duration: 1.2 });
       }
     }
   }, [activeIndex, experiences]);
@@ -138,10 +138,10 @@ export default function InteractiveMap({
     const initialExp = experiences.find(e => e.id === selectedId) || experiences[activeIndex] || experiences[0];
     const initialCoords = initialExp ? (getExperienceCoords(initialExp, experiences) || [-15.0, -85.0]) : [-15.0, -85.0];
 
-    // Center coordinates at the initial experience coordinates with zoom 12 (or world zoom 3 if not loaded yet)
+    // Center coordinates at the initial experience coordinates with zoom 9 (or world zoom 3 if not loaded yet)
     const map = L.map(mapContainerRef.current, {
       center: initialCoords,
-      zoom: initialCoords[0] === -15.0 ? 3 : 12,
+      zoom: initialCoords[0] === -15.0 ? 3 : 9,
       minZoom: 2,
       maxZoom: 18,
       zoomControl: false,
@@ -287,7 +287,7 @@ export default function InteractiveMap({
     const coords_target = targetExp ? getExperienceCoords(targetExp, experiences) : null;
     if (coords_target) {
       const zoom = mapRef.current.getZoom();
-      mapRef.current.setView(coords_target, zoom < 12 ? 12 : zoom, { animate: true, duration: 1.2 });
+      mapRef.current.setView(coords_target, zoom < 9 ? 9 : zoom, { animate: true, duration: 1.2 });
     }
   }, [experiences]);
 
@@ -308,7 +308,7 @@ export default function InteractiveMap({
       const coords = targetExp ? getExperienceCoords(targetExp, experiences) : null;
       if (coords) {
         const zoom = mapRef.current.getZoom();
-        mapRef.current.setView(coords, zoom < 12 ? 12 : zoom, { animate: true, duration: 1.2 });
+        mapRef.current.setView(coords, zoom < 9 ? 9 : zoom, { animate: true, duration: 1.2 });
       }
 
       // High performance DOM styling adjustments for beautiful interactive states
