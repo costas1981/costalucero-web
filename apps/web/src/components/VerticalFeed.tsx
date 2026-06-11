@@ -5,6 +5,16 @@ import { recordInteraction } from '../utils/recommendation';
 import { MapPin, ChevronUp, ChevronDown, Compass, Heart, MessageSquare, CornerUpRight, HelpCircle, Eye, Star, X, Map, User, ShieldCheck, LayoutDashboard, Sliders, Check, Trash2, LogIn, Sparkles, UserCheck, Lock as LockIcon, MessageCircle, Navigation, Share2, Volume2, VolumeX, Mail, Facebook } from 'lucide-react';
 import { FeedItem } from './FeedItem';
 
+const generateSlug = (title: string): string => {
+  return title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+};
+
+
 
 const HOSTS_INFO: Record<string, { name: string; avatar: string; message: string }> = {
   'abisal-domo': {
@@ -788,7 +798,7 @@ export default function VerticalFeed({
       {/* --- PREMIUM SHARE MODAL --- */}
       <AnimatePresence>
           {shareExp && (() => {
-            const slug = getExperienceSlug(shareExp.id);
+            const slug = generateSlug(shareExp.title);
             const url = `${window.location.origin}/${slug}`;
             const shareText = `Costa Lucero | Sintoniza con la experiencia: "${shareExp.title}" - ${shareExp.paraGancho}`;
             
