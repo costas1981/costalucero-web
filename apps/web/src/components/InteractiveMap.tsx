@@ -135,13 +135,13 @@ export default function InteractiveMap({
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
-    const initialExp = experiences[activeIndex] || experiences[0];
+    const initialExp = experiences.find(e => e.id === selectedId) || experiences[activeIndex] || experiences[0];
     const initialCoords = initialExp ? (getExperienceCoords(initialExp, experiences) || [-15.0, -85.0]) : [-15.0, -85.0];
 
-    // Center coordinates at the initial experience coordinates with zoom 12
+    // Center coordinates at the initial experience coordinates with zoom 12 (or world zoom 3 if not loaded yet)
     const map = L.map(mapContainerRef.current, {
       center: initialCoords,
-      zoom: 12,
+      zoom: initialCoords[0] === -15.0 ? 3 : 12,
       minZoom: 2,
       maxZoom: 18,
       zoomControl: false,
@@ -165,7 +165,23 @@ export default function InteractiveMap({
 
     tileLayerRef.current = tiles;
 
-    // Render the experiences corresponding 1:1 with the videos/fichas on the map
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Create and update markers reactively when experiences are loaded or changed
+  useEffect(() => {
+    if (!mapRef.current || !experiences || experiences.length === 0) return;
+
+    // 1. Remove any existing markers from the map layer to prevent duplicates
+    Object.values(markersRef.current).forEach((marker) => {
+      marker.remove();
+    });
+    markersRef.current = {};
+
+    // 2. Render new markers reactively
     experiences.forEach((exp, idx) => {
       // Skip rendering marker for videos that have a linked Ficha,
       // because the Ficha itself will already have a marker at the same coordinates.
@@ -185,8 +201,7 @@ export default function InteractiveMap({
 
       const markerImgUrl = (exp.imageUrls && exp.imageUrls.length > 0) ? exp.imageUrls[0] : LOGO_SVG_DATA_URI;
 
-      // Airbnb style circular image marker with dynamic bottom name label (Perfect craftsmanship layout)
-      const isInitiallySelected = exp.id === (initialExp?.id || selectedId);
+      const isInitiallySelected = exp.id === selectedId;
 
       const customIcon = L.divIcon({
         className: 'custom-leaflet-marker-ele',
@@ -215,7 +230,7 @@ export default function InteractiveMap({
 
       const marker = L.marker(coords, { icon: customIcon });
       if (isInitiallySelected) {
-        marker.addTo(map);
+        marker.addTo(mapRef.current!);
       }
       markersRef.current[exp.id] = marker;
 
@@ -267,11 +282,14 @@ export default function InteractiveMap({
       });
     });
 
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
+    // Center the map immediately on the selected experience once experiences are loaded
+    const targetExp = experiences.find(e => e.id === selectedId);
+    const coords_target = targetExp ? getExperienceCoords(targetExp, experiences) : null;
+    if (coords_target) {
+      const zoom = mapRef.current.getZoom();
+      mapRef.current.setView(coords_target, zoom < 12 ? 12 : zoom, { animate: true, duration: 1.2 });
+    }
+  }, [experiences]);
 
   // Dynamically update map tile layer when mapMode changes
   useEffect(() => {
