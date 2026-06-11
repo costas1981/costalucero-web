@@ -3134,9 +3134,62 @@ export default function AdminDashboard({
                           <div className="border-t border-[#D2A454]/10 pt-4 space-y-4">
                             <h5 className="font-serif text-[10px] text-white tracking-[0.1em] uppercase font-bold border-l border-[#D2A454] pl-2 mb-2 text-left">Amenidades del Hospedaje</h5>
                             
+                            {/* Airbnb Quick Select Grid */}
+                            <div className="text-left mb-4">
+                              <span className="block font-mono text-[7.5px] text-[#D2A454] uppercase tracking-wider mb-2 font-bold">Selección Rápida (Estilo Airbnb)</span>
+                              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                                {[
+                                  { iconName: 'Wifi', title: 'Wifi Satelital', description: 'Conexión de alta velocidad en todo el alojamiento', emoji: '📶' },
+                                  { iconName: 'Coffee', title: 'Desayuno Incluido', description: 'Opciones km 0 con ingredientes de la zona', emoji: '☕' },
+                                  { iconName: 'Flame', title: 'Chimenea / Fogón', description: 'Calefacción a leña y espacio contemplativo', emoji: '🔥' },
+                                  { iconName: 'Snowflake', title: 'Aire Acondicionado', description: 'Control de climatización de bajo consumo', emoji: '❄️' },
+                                  { iconName: 'Bath', title: 'Tina Caliente / Hot Tub', description: 'Baño termal al aire libre bajo las estrellas', emoji: '🛁' },
+                                  { iconName: 'Tv', title: 'Televisor HD', description: 'Acceso a plataformas de streaming', emoji: '📺' },
+                                  { iconName: 'Utensils', title: 'Cocina Equipada', description: 'Espacio completo para cocinar', emoji: '🍽️' },
+                                  { iconName: 'Home', title: 'Entrada Privada', description: 'Acceso exclusivo al refugio', emoji: '🏠' },
+                                  { iconName: 'Droplets', title: 'Agua de Vertiente', description: 'Suministro de agua pura mineral filtrada', emoji: '💧' },
+                                  { iconName: 'Trees', title: 'Senderos Naturales', description: 'Acceso directo a senderos de preservación', emoji: '🌳' },
+                                  { iconName: 'Wind', title: 'Ventilación Bioclimática', description: 'Arquitectura pasiva natural', emoji: '💨' },
+                                  { iconName: 'Leaf', title: 'Huerta Orgánica', description: 'Recolección libre de hierbas y vegetales', emoji: '🍃' },
+                                  { iconName: 'Sparkles', title: 'Servicio Premium', description: 'Limpieza respetuosa y reposición diaria', emoji: '✨' },
+                                  { iconName: 'Lock', title: 'Caja de Seguridad', description: 'Espacio seguro para resguardar pertenencias', emoji: '🔒' },
+                                  { iconName: 'Camera', title: 'Mirador Panorámico', description: 'Área optimizada para fotografía y avistamiento', emoji: '📷' }
+                                ].map((item) => {
+                                  const isSelected = editAmenities.some(am => am.iconName === item.iconName);
+                                  return (
+                                    <button
+                                      key={item.iconName}
+                                      type="button"
+                                      onClick={() => {
+                                        if (isSelected) {
+                                          setEditAmenities(prev => prev.filter(am => am.iconName !== item.iconName));
+                                        } else {
+                                          setEditAmenities(prev => [...prev, {
+                                            iconName: item.iconName,
+                                            title: item.title,
+                                            description: item.description
+                                          }]);
+                                        }
+                                      }}
+                                      className={`flex items-center gap-2 p-2.5 rounded-xl border text-[10px] font-sans font-medium text-left transition-all cursor-pointer ${
+                                        isSelected 
+                                          ? 'bg-[#D2A454]/10 border-[#D2A454] text-[#D2A454] shadow-[0_0_10px_rgba(210,164,84,0.15)]' 
+                                          : 'bg-[#050c14] border-[#112435] text-stone-400 hover:text-white hover:border-stone-600'
+                                      }`}
+                                    >
+                                      <span className="text-sm select-none">{item.emoji}</span>
+                                      <span className="truncate">{item.title}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            <div className="w-full h-px bg-white/5 my-2" />
+
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                               <div className="sm:col-span-1 text-left">
-                                <label className="block font-mono text-[7px] text-stone-400 uppercase tracking-wider mb-1 font-bold">Icono</label>
+                                <label className="block font-mono text-[7px] text-stone-400 uppercase tracking-wider mb-1 font-bold">O agregar Amenidad personalizada</label>
                                 <select 
                                   value={newAmenityIcon} 
                                   onChange={e => setNewAmenityIcon(e.target.value)} 
