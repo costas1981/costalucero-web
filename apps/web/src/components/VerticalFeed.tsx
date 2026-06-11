@@ -431,29 +431,7 @@ export default function VerticalFeed({
       id="feed-viewport"
       className="relative w-full h-screen overflow-hidden bg-[#081624]"
     >
-      {/* BARRA DE FILTROS POR CATEGORÍA — Pills flotantes */}
-      {availableGenres.length > 1 && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3 py-1.5 bg-[#081624]/70 backdrop-blur-md rounded-full border border-white/10 shadow-xl pointer-events-auto max-w-[90vw] overflow-x-auto"
-          style={{ scrollbarWidth: 'none' }}
-        >
-          {['todos', ...availableGenres].map(genre => (
-            <button
-              key={genre}
-              onClick={() => {
-                setActiveFilter(genre);
-                setActiveIndex(0);
-              }}
-              className={`flex-shrink-0 px-3 py-1 rounded-full font-mono text-[8px] tracking-widest uppercase font-bold transition-all duration-200 cursor-pointer ${
-                activeFilter === genre
-                  ? 'bg-[#D2A454] text-[#081624] shadow-[0_0_12px_rgba(210,164,84,0.4)]'
-                  : 'text-stone-400 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              {genreLabels[genre] || genre}
-            </button>
-          ))}
-        </div>
-      )}
+
       <div
         ref={scrollContainerRef}
         className="w-full h-full snap-y snap-mandatory overflow-y-scroll scroll-smooth"
