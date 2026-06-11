@@ -190,7 +190,7 @@ export default function InteractiveMap({
             
             <!-- Dynamic circular image thumb with pulsing ring effect inside -->
             <div id="marker-img-${exp.id}" class="w-12 h-12 rounded-full border-2 ${ringColor} bg-stone-950 shadow-[0_6px_20px_rgba(0,0,0,0.5)] overflow-hidden transition-all duration-300 flex items-center justify-center cursor-pointer transform scale-100 origin-center">
-              <img src="${markerImgUrl}" alt="${exp.title}" class="w-full h-full object-cover select-none pointer-events-none" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+              <img src="${markerImgUrl}" alt="${exp.title}" class="w-full h-full object-cover select-none pointer-events-none" referrerpolicy="no-referrer" loading="eager" decoding="async" />
             </div>
 
             <!-- Mini category button marker positioned at bottom-right of avatar -->

@@ -90,6 +90,14 @@ export default function App() {
     loadExperiences();
   }, []);
 
+  // Precargar componentes pesados en segundo plano (idle preloading)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      import('./components/InteractiveMap').catch(() => {});
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Client-Side Routing and SEO Synchronization
   useEffect(() => {
     const handlePopState = () => {
