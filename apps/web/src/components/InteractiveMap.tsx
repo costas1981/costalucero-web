@@ -289,6 +289,14 @@ export default function InteractiveMap({
       const zoom = mapRef.current.getZoom();
       mapRef.current.setView(coords_target, zoom < 9 ? 9 : zoom, { animate: true, duration: 1.2 });
     }
+
+    // Invalidador de tamaño de Leaflet para corregir el bug de renderizado
+    // por culpa de la transición de Framer Motion
+    setTimeout(() => {
+      if (mapRef.current) {
+        mapRef.current.invalidateSize({ animate: false });
+      }
+    }, 350);
   }, [experiences]);
 
   // Dynamically update map tile layer when mapMode changes
@@ -310,6 +318,13 @@ export default function InteractiveMap({
         const zoom = mapRef.current.getZoom();
         mapRef.current.setView(coords, zoom < 9 ? 9 : zoom, { animate: true, duration: 1.2 });
       }
+
+      // Invalidador de tamaño de Leaflet para recalcular tras la transición de apertura
+      setTimeout(() => {
+        if (mapRef.current) {
+          mapRef.current.invalidateSize({ animate: false });
+        }
+      }, 350);
 
       // High performance DOM styling adjustments for beautiful interactive states
       experiences.forEach((mapItem) => {
