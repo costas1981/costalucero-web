@@ -3139,20 +3139,6 @@ export default function AdminDashboard({
                               <span className="block font-mono text-[7.5px] text-[#D2A454] uppercase tracking-wider mb-2 font-bold">Selección Rápida (Estilo Airbnb)</span>
                               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                                 {[
-                                  { iconName: 'Wifi', title: 'Wifi Satelital', description: 'Conexión de alta velocidad en todo el alojamiento', emoji: '📶' },
-                                  { iconName: 'Coffee', title: 'Desayuno Incluido', description: 'Opciones km 0 con ingredientes de la zona', emoji: '☕' },
-                                  { iconName: 'Flame', title: 'Chimenea / Fogón', description: 'Calefacción a leña y espacio contemplativo', emoji: '🔥' },
-                                  { iconName: 'Snowflake', title: 'Aire Acondicionado', description: 'Control de climatización de bajo consumo', emoji: '❄️' },
-                                  { iconName: 'Bath', title: 'Tina Caliente / Hot Tub', description: 'Baño termal al aire libre bajo las estrellas', emoji: '🛁' },
-                                  { iconName: 'Tv', title: 'Televisor HD', description: 'Acceso a plataformas de streaming', emoji: '📺' },
-                                  { iconName: 'Utensils', title: 'Cocina Equipada', description: 'Espacio completo para cocinar', emoji: '🍽️' },
-                                  { iconName: 'Home', title: 'Entrada Privada', description: 'Acceso exclusivo al refugio', emoji: '🏠' },
-                                  { iconName: 'Droplets', title: 'Agua de Vertiente', description: 'Suministro de agua pura mineral filtrada', emoji: '💧' },
-                                  { iconName: 'Trees', title: 'Senderos Naturales', description: 'Acceso directo a senderos de preservación', emoji: '🌳' },
-                                  { iconName: 'Wind', title: 'Ventilación Bioclimática', description: 'Arquitectura pasiva natural', emoji: '💨' },
-                                  { iconName: 'Leaf', title: 'Huerta Orgánica', description: 'Recolección libre de hierbas y vegetales', emoji: '🍃' },
-                                  { iconName: 'Sparkles', title: 'Servicio Premium', description: 'Limpieza respetuosa y reposición diaria', emoji: '✨' },
-                                  { iconName: 'Lock', title: 'Caja de Seguridad', description: 'Espacio seguro para resguardar pertenencias', emoji: '🔒' },
                                   { iconName: 'Camera', title: 'Mirador Panorámico', description: 'Área optimizada para fotografía y avistamiento', emoji: '📷' }
                                 ].map((item) => {
                                   const isSelected = editAmenities.some(am => am.iconName === item.iconName);
