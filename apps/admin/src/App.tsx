@@ -9,6 +9,21 @@ import { Session } from '@supabase/supabase-js';
 import AdminDashboard from './components/AdminDashboard';
 import { Compass, Lock, Mail, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 
+const getWebUrl = () => {
+  if (import.meta.env.VITE_WEB_URL) {
+    return import.meta.env.VITE_WEB_URL;
+  }
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:3000';
+  }
+  if (window.location.hostname.endsWith('costalucero.com')) {
+    return 'https://costalucero.com';
+  }
+  return window.location.origin;
+};
+
+const WEB_URL = getWebUrl();
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
@@ -367,7 +382,7 @@ export default function App() {
               {/* Redirection link back to website */}
               <div className="text-center mt-6">
                 <a
-                  href={import.meta.env.VITE_WEB_URL || 'http://localhost:3000'}
+                  href={WEB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-mono text-[7.5px] tracking-widest text-[#D2A454]/50 hover:text-[#D2A454] transition-colors uppercase"
@@ -392,7 +407,7 @@ export default function App() {
               reservas={localReservas}
               onClose={() => {
                 // Open website in new tab
-                window.open(import.meta.env.VITE_WEB_URL || 'http://localhost:3000', '_blank');
+                window.open(WEB_URL, '_blank');
               }}
               onUpdateExperience={handleUpdateExperience}
               onAddExperience={handleAddExperience}

@@ -239,12 +239,15 @@ const upload = multer({
   }
 });
 
-// Enable CORS for admin dashboard (http://localhost:3001 and production domain)
-const allowedOrigins = ['http://localhost:3001', 'https://admin.costalucero.com'];
+// Enable CORS for admin dashboard (localhost and production domain)
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
-    res.header('Access-Control-Allow-Origin', origin);
+  if (origin) {
+    const isLocalhost = origin.includes('localhost') || origin.includes('127.0.0.1');
+    const isCostaLucero = origin.endsWith('costalucero.com');
+    if (isLocalhost || isCostaLucero) {
+      res.header('Access-Control-Allow-Origin', origin);
+    }
   }
   res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');

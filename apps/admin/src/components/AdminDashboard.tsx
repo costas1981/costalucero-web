@@ -14,6 +14,21 @@ import {
   ChevronUp, LogOut, Hash, Home, Pencil, Trash2, Plus, Mail
 } from 'lucide-react';
 
+const getWebUrl = () => {
+  if (import.meta.env.VITE_WEB_URL) {
+    return import.meta.env.VITE_WEB_URL;
+  }
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:3000';
+  }
+  if (window.location.hostname.endsWith('costalucero.com')) {
+    return 'https://costalucero.com';
+  }
+  return window.location.origin;
+};
+
+const WEB_URL = getWebUrl();
+
 interface AdminDashboardProps {
   experiences: Experience[];
   leads: Lead[];
@@ -243,7 +258,7 @@ export default function AdminDashboard({
     formData.append('file', file);
 
     try {
-      const webUrl = import.meta.env.VITE_WEB_URL || 'http://localhost:3000';
+      const webUrl = WEB_URL;
       const response = await fetch(`${webUrl}/api/upload-image`, {
         method: 'POST',
         body: formData,
@@ -285,7 +300,7 @@ export default function AdminDashboard({
     formData.append('file', file);
 
     try {
-      const webUrl = import.meta.env.VITE_WEB_URL || 'http://localhost:3000';
+      const webUrl = WEB_URL;
       const response = await fetch(`${webUrl}/api/upload-image`, {
         method: 'POST',
         body: formData,
@@ -328,7 +343,7 @@ export default function AdminDashboard({
     formData.append('file', file);
 
     try {
-      const webUrl = import.meta.env.VITE_WEB_URL || 'http://localhost:3000';
+      const webUrl = WEB_URL;
       const response = await fetch(`${webUrl}/api/upload-image`, {
         method: 'POST',
         body: formData,
@@ -410,7 +425,7 @@ export default function AdminDashboard({
     formData.append('file', file);
 
     try {
-      const webUrl = import.meta.env.VITE_WEB_URL || 'http://localhost:3000';
+      const webUrl = WEB_URL;
       const response = await fetch(`${webUrl}/api/upload-video`, {
         method: 'POST',
         body: formData,
